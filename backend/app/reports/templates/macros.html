@@ -1,0 +1,234 @@
+{# Building blocks shared by every report template. #}
+
+{% macro heading(no, title, id) -%}
+<h2><span class="no">{{ no }}</span>{{ title }}</h2><div class="rule"></div>
+{%- endmacro %}
+
+{% macro sev(s, label=None) -%}<span class="sev {{ s }}">{{ label or (s|capitalize if s != 'info' else 'Informational') }}</span>{%- endmacro %}
+
+{% macro res(r) -%}<span class="res {{ r }}">{{ {'pass': 'MET', 'fail': 'NOT MET', 'na': 'N/A'}[r] }}</span>{%- endmacro %}
+
+{# Document control: information, version history, distribution and approval. #}
+{% macro document_control(m) %}
+<section class="pb" id="doc-control">
+  <h2>Document control</h2><div class="rule"></div>
+  <table class="kv">
+    <tr><td>Document</td><td>{{ m.templateName }}</td></tr>
+    <tr><td>Engagement</td><td>{{ m.title }}</td></tr>
+    <tr><td>Client</td><td>{{ m.client }}</td></tr>
+    <tr><td>Reference</td><td class="mono">{{ m.reportId }}</td></tr>
+    <tr><td>Classification</td><td>{{ m.classification }}</td></tr>
+    <tr><td>Assessment period</td><td>{{ m.period }}</td></tr>
+    <tr><td>Method</td><td>Offline configuration review (no connection to the live network)</td></tr>
+  </table>
+  <h3>Version history</h3>
+  <table>
+    <thead><tr><th style="width:14%">Version</th><th style="width:20%">Date</th><th style="width:26%">Author</th><th>Description</th></tr></thead>
+    <tbody>{% for h in m.history %}<tr><td>{{ h.version }}</td><td>{{ h.date }}</td><td>{{ h.author }}</td><td>{{ h.description }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <h3>Distribution</h3>
+  <table>
+    <thead><tr><th style="width:40%">Organisation</th><th>Role</th></tr></thead>
+    <tbody><tr><td>{{ m.client }}</td><td>Report recipient and owner of the assessed environment</td></tr>
+      <tr><td>{{ m.preparedBy }}</td><td>Assessor</td></tr></tbody>
+  </table>
+  <h3>Approval</h3>
+  <table class="sign">
+    <thead><tr><th style="width:20%">Role</th><th style="width:30%">Name</th><th style="width:30%">Signature</th><th>Date</th></tr></thead>
+    <tbody>
+      <tr><td>Prepared by</td><td>{{ m.generatedBy }}<br><span class="muted small">{{ m.preparedBy }}</span></td><td></td><td>{{ m.date }}</td></tr>
+      <tr><td>Reviewed by</td><td>{{ m.reviewedBy }}</td><td>{% if m.reviewedAt %}<span class="small muted">Recorded in the ABH2 audit log</span>{% endif %}</td><td>{{ m.reviewedAt }}</td></tr>
+      <tr><td>Approved by</td><td>{{ m.approvedBy }}</td><td>{% if m.approvedAt %}<span class="small muted">Recorded in the ABH2 audit log</span>{% endif %}</td><td>{{ m.approvedAt }}</td></tr>
+    </tbody>
+  </table>
+</section>
+{% endmacro %}
+
+{# Contents with page numbers (PDF). items: [(id, title, sub?)] #}
+{% macro contents(items) %}
+<section class="toc pb" id="contents">
+  <h2>Contents</h2><div class="rule"></div>
+  <ol>{% for it in items %}<li class="{{ 'sub' if it[2] }}"><a href="#{{ it[0] }}"><span class="t">{{ it[1] }}</span></a></li>{% endfor %}</ol>
+</section>
+{% endmacro %}
+
+{% macro rating_method(rating, no, id='rating') %}
+<section id="{{ id }}" class="keep">
+  {{ heading(no, 'Risk rating method', id) }}
+  <p>Each check carries a CVSS v3.1 base vector describing the weakness on a network device. The base score is calculated from that vector
+    with the FIRST CVSS v3.1 formula, and the severity is its qualitative rating. Known-vulnerability findings use the vector published by NVD.
+    Where a device has been marked as high or low business criticality, the report also gives the CVSS environmental score for that device
+    (confidentiality, integrity and availability requirements high or low). Scores do not reflect compensating controls this review cannot see.
+    The target remediation times are our recommendation and should be aligned with the client's own vulnerability management policy.</p>
+  <table>
+    <thead><tr><th style="width:16%">Severity</th><th style="width:14%">CVSS v3.1</th><th style="width:10%">Priority</th><th style="width:16%">Fix within</th><th>Meaning</th></tr></thead>
+    <tbody>{% for r in rating %}<tr><td>{{ sev(r.severity, r.label) }}</td><td class="nowrap">{{ r.cvss }}</td><td>{{ r.priority }}</td>
+      <td>{{ (r.days|string + ' days') if r.days else 'No deadline' }}</td><td>{{ r.meaning }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="small muted" style="margin-top:6pt">Overall rating: the highest severity of any open finding, raised to Critical if any path from a less-trusted
+    zone into a more-trusted one is fully open. Compliance score: the share of device-control checks that pass. A control is met only when every device in scope meets it.</p>
+</section>
+{% endmacro %}
+
+{% macro verdict(overall, label='Overall risk rating') %}
+<div class="verdict"><div class="badge {{ overall.severity }}"><span class="k">{{ label }}</span><span class="v">{{ overall.rating }}</span></div>
+  <div class="text">{{ overall.text }}</div></div>
+{% endmacro %}
+
+{% macro kpi_row(k, m) %}
+<div class="kpis">
+  <div class="kpi"><div class="v">{{ k.criticalHigh }}</div><div class="l">Critical and high findings</div>{% if m.previous %}<div class="d">{{ '%+d'|format(k.criticalHigh - k.criticalHighPrev) }} vs previous</div>{% endif %}</div>
+  <div class="kpi"><div class="v">{{ k.openFindings }}</div><div class="l">Open findings</div>{% if m.previous %}<div class="d">{{ '%+d'|format(k.openFindings - k.openFindingsPrev) }} vs previous</div>{% endif %}</div>
+  <div class="kpi"><div class="v">{{ k.compliancePct }}%</div><div class="l">Compliance checks passed</div>{% if m.previous %}<div class="d">{{ '%+d'|format(k.compliancePct - k.compliancePctPrev) }} points vs previous</div>{% endif %}</div>
+  <div class="kpi"><div class="v">{{ k.devices }}</div><div class="l">Devices assessed</div>{% if m.previous %}<div class="d">{{ '%+d'|format(k.devices - k.devicesPrev) }} vs previous</div>{% endif %}</div>
+</div>
+{% endmacro %}
+
+{% macro severity_bars(bySeverity) %}
+{% set mx = (bySeverity|map(attribute='count')|max) or 1 %}
+<div class="bars">{% for s in bySeverity %}
+  <span>{{ s.label }}</span><div class="track"><div class="fill {{ s.severity }}" style="width: {{ (100 * s.count / mx)|round(1) }}%"></div></div><b class="num" style="text-align:right">{{ s.count }}</b>
+{% endfor %}</div>
+{% endmacro %}
+
+{% macro compliance_table(frameworks) %}
+<table>
+  <thead><tr><th>Framework</th><th style="width:24%"></th><th class="num">Score</th><th class="num">Met</th><th class="num">Not met</th><th class="num">N/A</th><th>Result</th></tr></thead>
+  <tbody>{% for f in frameworks %}
+    <tr><td>{{ f.name }} <span class="muted">{{ f.version }}</span></td>
+      <td><div class="meter"><div class="p" style="width: {{ f.score or 0 }}%"></div><div class="f" style="width: {{ 100 - (f.score or 0) if f.score is not none else 0 }}%"></div></div></td>
+      <td class="num"><b>{{ f.score if f.score is not none else '–' }}{{ '%' if f.score is not none }}</b></td>
+      <td class="num">{{ f.pass }}</td><td class="num">{{ f.fail }}</td><td class="num">{{ f.na }}</td>
+      <td>{% if f.fail %}{{ res('fail') }}{% elif f.assessable %}{{ res('pass') }}{% else %}{{ res('na') }}{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table>
+{% endmacro %}
+
+{% macro finding_card(f, m) %}
+<div class="finding {{ f.severity }}" id="{{ f.ref }}">
+  <div class="fh"><span class="ttl">{{ f.ref }} · {{ f.title }}</span>{{ sev(f.severity, f.severityLabel) }}</div>
+  <table class="attrs">
+    <tr><td>Affected asset</td><td><b>{{ f.hostname }}</b> · {{ f.platform }}</td></tr>
+    <tr><td>Severity / CVSS v3.1</td><td>{{ f.severityLabel }} · {{ f.cvss }} · priority {{ f.priority }}, fix by {{ f.due }}
+      {% if f.vector %}<br><span class="mono" style="font-size:7pt">{{ f.vector }}</span>{% endif %}
+      {% if f.envScore %}<br><span class="small">Environmental score {{ f.envScore }} for a {{ f.criticality }}-criticality device</span>{% endif %}</td></tr>
+    <tr><td>Category / check</td><td>{{ f.category }} · <span class="mono">{{ f.checkId }}</span></td></tr>
+    {% if f.compliance %}<tr><td>Control references</td><td>{{ f.compliance|join(' · ') }}</td></tr>{% endif %}
+    <tr><td>Status</td><td>Open</td></tr>
+  </table>
+  <div class="fb">
+    {% if f.detail %}<div class="label">Observation</div><p><b>{{ f.detail }}</b></p>{% endif %}
+    <div class="label">Description</div><p>{{ f.description }}</p>
+    <div class="label">Risk</div><p>{{ f.impact }}</p>
+    {% if m.includeEvidence and f.evidence %}<div class="label">Evidence (configuration lines)</div>
+      <pre>{% for e in f.evidence %}<span class="ln">{{ e.line }}</span>{{ e.text }}
+{% endfor %}</pre>{% endif %}
+    {% if m.includeRemediation %}<div class="label">Recommendation</div><p>{{ f.fixSummary }}</p>
+      <pre>{{ f.fixCli }}</pre>{% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro devices_table(devices) %}
+<table>
+  <thead><tr><th>Device</th><th>Platform</th><th>Role</th><th class="num">Crit.</th><th class="num">High</th><th class="num">Med.</th><th class="num">Low</th><th class="num">Risk score</th><th class="num">Compliance</th></tr></thead>
+  <tbody>{% for d in devices %}<tr><td><b>{{ d.hostname }}</b>{% if d.site %}<br><span class="muted small">{{ d.site }}</span>{% endif %}</td>
+    <td>{{ d.vendor }} {{ d.os }}</td><td>{{ d.role|capitalize }}</td><td class="num">{{ d.open.critical }}</td><td class="num">{{ d.open.high }}</td>
+    <td class="num">{{ d.open.medium }}</td><td class="num">{{ d.open.low }}</td><td class="num"><b>{{ d.risk }}</b></td><td class="num">{{ d.compliance }}%</td></tr>{% endfor %}</tbody>
+</table>
+{% endmacro %}
+
+{% macro exposure_table(exposed) %}
+<table>
+  <thead><tr><th>Severity</th><th>Reachable target</th><th>Service</th><th>Allowed by</th><th>Device</th></tr></thead>
+  <tbody>{% for e in exposed %}<tr><td>{{ sev(e.severity) }}</td><td>{{ e.target }}{% if e.reaches %}<br><span class="muted small">into {{ e.reaches|join(', ') }}</span>{% endif %}</td>
+    <td class="mono small">{{ e.service }}</td><td class="small">{{ e.rule }}{% if e.line %} (line {{ e.line }}){% endif %}</td><td>{{ e.hostname }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endmacro %}
+
+{% macro decisions_table(decisions) %}
+<table>
+  <thead><tr><th>Decision</th><th>Finding</th><th>Device</th><th>Justification</th><th>Recorded by</th></tr></thead>
+  <tbody>{% for d in decisions %}<tr><td>{{ d.status }}</td><td>{{ sev(d.severity) }} {{ d.title }}<br><span class="muted small">{{ d.detail }}</span></td>
+    <td>{{ d.hostname }}</td><td>{{ d.comment }}</td><td class="small">{{ d.by }}<br>{{ d.at }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endmacro %}
+
+{% macro scope_method(m, scope, devices, no, id='scope') %}
+<section id="{{ id }}">
+  {{ heading(no, 'Scope and methodology', id) }}
+  <h3>Objective</h3>
+  <p>To identify security weaknesses, misconfigurations and compliance gaps in the configuration of {{ m.client }}'s network devices, and to recommend
+    vendor-specific remediation.</p>
+  <h3>Scope</h3>
+  <p>{{ scope.files }} configuration file{{ 's' if scope.files != 1 }} were supplied by {{ m.client }}; {{ scope.parsed }} were analysed, covering
+    {{ devices|length }} device{{ 's' if devices|length != 1 }} ({% for r, n in scope.roles.items() %}{{ n }} {{ r }}{{ 's' if n != 1 }}{{ ', ' if not loop.last }}{% endfor %}).
+    Platforms: {{ scope.platforms|join(', ') }}. Each file is identified by its SHA-256 hash in the evidence register, so the results can be tied to the exact configuration reviewed.</p>
+  {% if scope.notParsed %}<p class="small">Not analysed: {% for x in scope.notParsed %}{{ x.file }} ({{ x.reason }}){{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}
+  <h3>Approach</h3>
+  <ol class="tight">
+    <li><b>Collection.</b> Running configurations exported by {{ m.client }} were imported into the ABH2 Offline Network Test Tool on an isolated system.</li>
+    <li><b>Parsing.</b> Each configuration was parsed into a vendor-neutral model of interfaces, zones, access rules, NAT, routing, management, authentication, logging, SNMP and cryptography settings.</li>
+    <li><b>Security checks.</b> {{ scope.checks }} checks were applied, according to each device's role (see the tests performed appendix).</li>
+    <li><b>Exposure modelling.</b> Zone-to-zone access and services reachable from untrusted networks were derived from the access rules, NAT and zone definitions.</li>
+    <li><b>Compliance mapping.</b> Results were mapped to the selected frameworks' controls.</li>
+    <li><b>Reporting.</b> Findings were rated (see the risk rating method), and vendor-specific remediation was produced for each.</li>
+  </ol>
+  <h3>Standards referenced</h3>
+  <ul class="tight small"><li>NIST SP 800-115, Technical Guide to Information Security Testing and Assessment (review techniques)</li>
+    <li>FIRST CVSS v3.1 (severity scale)</li>{% for n in m.frameworkNames %}<li>{{ n }}</li>{% endfor %}</ul>
+  <h3>Limitations</h3>
+  <ul class="tight small">
+    <li>A configuration review shows what devices are configured to do. It does not observe live traffic, confirm firmware vulnerabilities, or replace a penetration test.</li>
+    <li>Findings reflect the configurations as supplied on the dates shown in the evidence register. Later changes are not covered.</li>
+    {% for n in scope.modelNotes %}<li>{{ n }}</li>{% endfor %}
+  </ul>
+</section>
+{% endmacro %}
+
+{% macro evidence_register(files, no, id='evidence') %}
+<section id="{{ id }}">
+  {{ heading(no, 'Evidence register', id) }}
+  <p class="small muted">Configuration files reviewed. The SHA-256 hash identifies the exact file content each result is based on.</p>
+  <table>
+    <thead><tr><th>File</th><th>Device</th><th>Platform</th><th>Received</th><th>Status</th></tr></thead>
+    <tbody>{% for x in files %}<tr class="keep"><td class="small"><b>{{ x.file }}</b><br><span class="mono" style="font-size:6.6pt; color: var(--steel)">{{ x.sha256 }}</span></td>
+      <td>{{ x.hostname }}</td><td class="small">{{ x.platform }}</td><td class="nowrap small">{{ x.uploaded }}</td><td class="small">{{ x.status }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endmacro %}
+
+{% macro tests_performed(tests, no, id='tests') %}
+<section id="{{ id }}">
+  {{ heading(no, 'Tests performed', id) }}
+  <p class="small muted">Every check in the catalogue, the number of devices it applied to, and the number that failed.</p>
+  <table>
+    <thead><tr><th style="width:14%">Check</th><th>Title</th><th>Category</th><th>Severity</th><th class="num">Applied</th><th class="num">Failed</th><th>Result</th></tr></thead>
+    <tbody>{% for t in tests %}<tr><td class="id">{{ t.id }}</td><td>{{ t.title }}</td><td class="small">{{ t.category }}</td><td>{{ sev(t.sevKey, t.severity) }}</td>
+      <td class="num">{{ t.applicable }}</td><td class="num">{{ t.failed }}</td>
+      <td>{% if t.result == 'Fail' %}<span class="res fail">FAIL</span>{% elif t.result == 'Pass' %}<span class="res pass">PASS</span>{% else %}<span class="res na">N/A</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endmacro %}
+
+{% macro glossary(no, id='glossary') %}
+<section id="{{ id }}" class="keep">
+  {{ heading(no, 'Glossary', id) }}
+  <table class="kv small">
+    <tr><td>ACL / security policy</td><td>Ordered rules on a router or firewall that permit or deny traffic.</td></tr>
+    <tr><td>CVSS</td><td>Common Vulnerability Scoring System, an open scale from 0 to 10 for the severity of a weakness.</td></tr>
+    <tr><td>Finding</td><td>One instance of a failed check on one device.</td></tr>
+    <tr><td>Management plane</td><td>The services used to administer a device: SSH, HTTPS, SNMP, console.</td></tr>
+    <tr><td>Segmentation gap</td><td>A path from a less-trusted zone into a more-trusted one on which all traffic is permitted.</td></tr>
+    <tr><td>Shadowed rule</td><td>A rule that can never match because an earlier rule already handles all of its traffic.</td></tr>
+    <tr><td>Zone</td><td>A group of interfaces with the same trust level, such as outside, DMZ or inside.</td></tr>
+  </table>
+</section>
+{% endmacro %}
+
+{% macro disclaimer(m) %}
+<p class="small muted" style="margin-top:18pt; border-top: 1px solid var(--concrete); padding-top: 8pt">
+  <b>Disclaimer.</b> This report reflects the configurations supplied for the assessment period stated and the checks described in the methodology. It is
+  not a guarantee that the network is free from vulnerabilities, and it is not a certification of compliance. {{ m.preparedBy }} accepts no liability for
+  changes made to systems on the basis of this report; all changes should follow {{ m.client }}'s change management process.</p>
+{% endmacro %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% import "macros.html" as x %}
+{% block body %}
+{{ x.document_control(m) }}
+
+{% set sections = [('statement', '1  Statement of assessment'), ('results', '2  Results summary')] %}
+{% for f in frameworks %}{% set _ = sections.append(('fw-' ~ f.id, (loop.index + 2)|string ~ '  ' ~ f.name ~ ' ' ~ f.version)) %}{% endfor %}
+{% set n = frameworks|length + 3 %}
+{% set sections = sections + [('gaps', n|string ~ '  Gap remediation'), ('scope', (n + 1)|string ~ '  Scope and methodology'),
+  ('evidence', 'Appendix A  Evidence register'), ('tests', 'Appendix B  Tests performed')] %}
+{{ x.contents(sections) }}
+
+<section class="pb" id="statement">
+  {{ x.heading('1', 'Statement of assessment', 'statement') }}
+  <p>{{ m.preparedBy }} assessed the configuration of {{ devices|length }} network device{{ 's' if devices|length != 1 }} operated by {{ m.client }} against the
+    technical controls of the framework{{ 's' if frameworks|length != 1 }} listed below, during the period {{ m.period }}.</p>
+  <table>
+    <thead><tr><th>Framework</th><th class="num">Controls</th><th class="num">Assessable</th><th class="num">Met</th><th class="num">Not met</th><th>Result</th></tr></thead>
+    <tbody>{% for f in frameworks %}<tr><td><b>{{ f.name }}</b> {{ f.version }}<br><span class="muted small">{{ f.reference }}</span></td>
+      <td class="num">{{ f.controls|length }}</td><td class="num">{{ f.assessable }}</td><td class="num">{{ f.pass }}</td><td class="num">{{ f.fail }}</td>
+      <td>{% if f.fail %}{{ x.res('fail') }}{% elif f.assessable %}{{ x.res('pass') }}{% else %}{{ x.res('na') }}{% endif %}<br><span class="small muted">{{ f.verdict }}</span></td></tr>{% endfor %}</tbody>
+  </table>
+  <div class="callout" style="margin-top:10pt">
+    <b>Basis of this statement.</b> Results cover only the controls that can be tested from device configuration. Controls marked N/A require process,
+    documentary or operational evidence (for example policies, reviews and records), or apply to no device in scope. This report is an independent
+    configuration assessment; it is not a certification, a PCI DSS Report on Compliance, or an ISO/IEC 27001 certification audit, and it does not replace one.
+  </div>
+  {% if decisions %}<p class="small">{{ decisions|length }} finding{{ 's were' if decisions|length != 1 else ' was' }} accepted as risk or marked false positive. Accepted risks still count as failures in these results.</p>{% endif %}
+</section>
+
+<section id="results">
+  {{ x.heading('2', 'Results summary', 'results') }}
+  {{ x.compliance_table(frameworks) }}
+  <p class="small muted" style="margin-top:6pt">Score: share of device-control checks that pass. A control is met only when every device in scope meets it.</p>
+  <h3>Compliance by device</h3>
+  <table><thead><tr><th>Device</th><th>Platform</th><th>Role</th><th class="num">Device compliance</th></tr></thead>
+    <tbody>{% for d in devices %}<tr><td>{{ d.hostname }}</td><td>{{ d.vendor }} {{ d.os }}</td><td>{{ d.role|capitalize }}</td><td class="num"><b>{{ d.compliance }}%</b></td></tr>{% endfor %}</tbody></table>
+</section>
+
+{% for f in frameworks %}
+<section class="pb" id="fw-{{ f.id }}">
+  {{ x.heading((loop.index + 2)|string, f.name ~ ' ' ~ f.version, 'fw-' ~ f.id) }}
+  <p class="small muted">{{ f.reference }}. {{ f.pass }} met, {{ f.fail }} not met, {{ f.na }} not assessable from configuration.</p>
+  <table>
+    <thead><tr><th style="width:9%">Control</th><th style="width:27%">Requirement</th><th style="width:9%">Result</th><th style="width:22%">Tested by</th><th>Evidence and findings</th></tr></thead>
+    <tbody>
+    {% for c in f.controls %}
+      {% if loop.first or c.section != loop.previtem.section %}<tr><td colspan="5" style="background: var(--off); font-weight:700; font-size:8.2pt">{{ c.section }}</td></tr>{% endif %}
+      <tr><td class="id">{{ c.id }}</td><td>{{ c.title }}</td><td>{{ x.res(c.result) }}</td>
+        <td class="small">{% for t in c.checks %}<span class="mono">{{ t.id }}</span> {{ t.title }}{% if not loop.last %}<br>{% endif %}{% else %}<span class="muted">Process control</span>{% endfor %}</td>
+        <td class="small">{{ c.evidence }}{% if c.devices %}<br><span class="muted">Devices: {{ c.devices|join(', ') }}</span>{% endif %}{% if c.refs %}<br><span class="mono">{{ c.refs[:8]|join(' ') }}{{ ' …' if c.refs|length > 8 }}</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+
+<section class="pb" id="gaps">
+  {{ x.heading(n|string, 'Gap remediation', 'gaps') }}
+  <p class="small muted">The issues behind every control that is not met, with what to do about them. Device-by-device commands are in the remediation plan and the technical report.</p>
+  {% set failing_checks = [] %}{% for f in frameworks %}{% for c in f.failing %}{% for t in c.checks %}{% if t.id not in failing_checks %}{% set _ = failing_checks.append(t.id) %}{% endif %}{% endfor %}{% endfor %}{% endfor %}
+  <table>
+    <thead><tr><th>Issue</th><th>Severity</th><th>Controls affected</th><th>Devices</th><th>Recommendation</th></tr></thead>
+    <tbody>{% for g in issues if g.checkId in failing_checks %}<tr><td><b>{{ g.title }}</b><br><span class="mono small">{{ g.checkId }}</span></td><td>{{ x.sev(g.severity, g.severityLabel) }}</td>
+      <td class="small">{{ g.compliance|join(', ') }}</td><td class="small">{{ g.hosts|join(', ') }}</td><td class="small">{{ g.fix }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Every assessable control is met.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+<div class="pb"></div>
+{{ x.scope_method(m, scope, devices, (n + 1)|string) }}
+<div class="pb"></div>
+{{ x.evidence_register(evidenceFiles, 'Appendix A') }}
+{{ x.tests_performed(tests, 'Appendix B') }}
+{{ x.disclaimer(m) }}
+{% endblock %}

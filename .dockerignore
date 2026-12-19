@@ -1,0 +1,13 @@
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.DS_Store
+frontend/dist
+backend/.venv
+backend/var
+backend/.env
+backend/tests
+dist
+deploy/certs
+.git

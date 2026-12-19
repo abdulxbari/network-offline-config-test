@@ -1,0 +1,983 @@
+[
+  {
+    "cve": "CVE-2023-20198",
+    "related_cves": [
+      "CVE-2023-20273"
+    ],
+    "vendor": "cisco",
+    "os": "IOS XE",
+    "title": "Multiple Vulnerabilities in Cisco IOS XE Software Web UI Feature",
+    "advisory_id": "cisco-sa-iosxe-webui-privesc-j22SaA4z",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "cvss_score": 10.0,
+    "cvss_source": "NVD (matches Cisco)",
+    "kev": true,
+    "kev_date_added": "2023-10-16",
+    "affected": [
+      {
+        "train": "17.9",
+        "introduced": null,
+        "fixed": "17.9.4a"
+      },
+      {
+        "train": "17.6",
+        "introduced": null,
+        "fixed": "17.6.6a"
+      },
+      {
+        "train": "17.3",
+        "introduced": null,
+        "fixed": "17.3.8a"
+      },
+      {
+        "train": "16.12",
+        "introduced": null,
+        "fixed": "16.12.10a",
+        "note": "Cisco lists the 16.12 fix for Catalyst 3650 and 3850 only"
+      }
+    ],
+    "condition": "HTTP or HTTPS server (web UI) enabled: 'ip http server' or 'ip http secure-server'",
+    "condition_key": "http_server",
+    "summary": "An unauthenticated remote attacker can create a privilege-15 account through the web UI and then (via CVE-2023-20273) inject commands as root, taking full control of the device.",
+    "workaround": "Cisco lists no workaround, but disabling the HTTP Server feature with 'no ip http server' and 'no ip http secure-server' removes the attack vector until the device can be upgraded.",
+    "notes": "Fixed-release table lists only these four trains; other trains must be checked with the Cisco Software Checker. Not exploitable over HTTP if 'ip http active-session-modules none' (or over HTTPS if 'ip http secure-active-session-modules none') is also configured. SMUs exist for 17.9.4 and 17.6.5 (CSCwh87343); SMU state is not visible in the version string. CVE-2023-20273 alone is CVSS 7.2 (PR:H), KEV-added 2023-10-23.",
+    "sources": [
+      "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-iosxe-webui-privesc-j22SaA4z",
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-20198",
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-20273",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2020-3452",
+    "related_cves": [],
+    "vendor": "cisco",
+    "os": "ASA",
+    "title": "Cisco Adaptive Security Appliance Software and Firepower Threat Defense Software Web Services Read-Only Path Traversal Vulnerability",
+    "advisory_id": "cisco-sa-asaftd-ro-path-KJuQhB86",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "cvss_score": 7.5,
+    "cvss_source": "NVD (matches Cisco)",
+    "kev": true,
+    "kev_date_added": "2021-11-03",
+    "affected": [
+      {
+        "train": "9.6",
+        "introduced": null,
+        "fixed": "9.6.4.42"
+      },
+      {
+        "train": "9.7",
+        "introduced": null,
+        "fixed": null,
+        "note": "End of maintenance; Cisco says migrate to a fixed release"
+      },
+      {
+        "train": "9.8",
+        "introduced": null,
+        "fixed": "9.8.4.20"
+      },
+      {
+        "train": "9.9",
+        "introduced": null,
+        "fixed": "9.9.2.74"
+      },
+      {
+        "train": "9.10",
+        "introduced": null,
+        "fixed": "9.10.1.42"
+      },
+      {
+        "train": "9.12",
+        "introduced": null,
+        "fixed": "9.12.3.12"
+      },
+      {
+        "train": "9.13",
+        "introduced": null,
+        "fixed": "9.13.1.10"
+      },
+      {
+        "train": "9.14",
+        "introduced": null,
+        "fixed": "9.14.1.10"
+      }
+    ],
+    "condition": "WebVPN (Clientless SSL VPN / AnyConnect SSL VPN, 'webvpn' + 'enable <interface>') or AnyConnect IKEv2 remote access with client services enabled",
+    "condition_key": "webvpn",
+    "summary": "An unauthenticated remote attacker can use directory traversal in HTTP requests to read files in the web services file system, such as WebVPN configuration, bookmarks and cookies.",
+    "workaround": null,
+    "notes": "Releases earlier than 9.6 are affected with no fix (migrate). The table on the advisory does not list train 9.11 at all, so 9.11 is not encoded here; check it with the Cisco Software Checker. FTD fixes not included (out of scope).",
+    "sources": [
+      "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-ro-path-KJuQhB86",
+      "https://nvd.nist.gov/vuln/detail/CVE-2020-3452",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2025-20333",
+    "related_cves": [
+      "CVE-2025-20362"
+    ],
+    "vendor": "cisco",
+    "os": "ASA",
+    "title": "Cisco Secure Firewall Adaptive Security Appliance Software and Secure Firewall Threat Defense Software VPN Web Server Remote Code Execution Vulnerability",
+    "advisory_id": "cisco-sa-asaftd-webvpn-z5xP8EUB",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+    "cvss_score": 9.9,
+    "cvss_source": "Cisco (NVD has no own v3.1 score)",
+    "kev": true,
+    "kev_date_added": "2025-09-25",
+    "affected": [
+      {
+        "train": "9.12",
+        "introduced": null,
+        "fixed": "9.12.4.72",
+        "note": "From the event-response page note; the advisory says this hidden release is for ASA 5500-X models"
+      },
+      {
+        "train": "9.14",
+        "introduced": null,
+        "fixed": "9.14.4.28",
+        "note": "From the event-response page note; the advisory says this hidden release is for ASA 5500-X models"
+      },
+      {
+        "train": "9.16",
+        "introduced": null,
+        "fixed": "9.16.4.85"
+      },
+      {
+        "train": "9.17",
+        "introduced": null,
+        "fixed": "9.17.1.45"
+      },
+      {
+        "train": "9.18",
+        "introduced": null,
+        "fixed": "9.18.4.47"
+      },
+      {
+        "train": "9.19",
+        "introduced": null,
+        "fixed": "9.19.1.37"
+      },
+      {
+        "train": "9.20",
+        "introduced": null,
+        "fixed": "9.20.3.7"
+      },
+      {
+        "train": "9.22",
+        "introduced": null,
+        "fixed": "9.22.1.3"
+      }
+    ],
+    "condition": "SSL VPN ('webvpn' + 'enable <interface>'), AnyConnect IKEv2 remote access with client services, or Mobile User Security (MUS) enabled",
+    "condition_key": "webvpn",
+    "summary": "An attacker with valid VPN user credentials can send crafted HTTP(S) requests to the VPN web server and run arbitrary code as root; it was chained with CVE-2025-20362 in the wild.",
+    "workaround": null,
+    "notes": "The advisory's fixed table is only in Cisco's Software Checker; the per-train first-fixed values come from Cisco's Event Response page (column 'First Fixed Release for CVE-2025-20333'). Train 9.23 is listed as not vulnerable. Cisco's 'fixed for all three CVEs' releases are higher (e.g. 9.16.4.85, 9.18.4.67, 9.20.4.10, 9.22.2.14, 9.23.1.19). Other trains not listed. The Event Response page suggests disabling SSL VPN / IKEv2 client services as a risk-reduction step, but the advisory says there is no workaround.",
+    "sources": [
+      "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-webvpn-z5xP8EUB",
+      "https://sec.cloudapps.cisco.com/security/center/resources/asa_ftd_continued_attacks",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-20333",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2025-20362",
+    "related_cves": [
+      "CVE-2025-20333"
+    ],
+    "vendor": "cisco",
+    "os": "ASA",
+    "title": "Cisco Secure Firewall Adaptive Security Appliance Software and Secure Firewall Threat Defense Software VPN Web Server Unauthorized Access Vulnerability",
+    "advisory_id": "cisco-sa-asaftd-webvpn-YROOTUW",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:H",
+    "cvss_score": 8.6,
+    "cvss_source": "NVD primary (Cisco scores it CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N = 6.5)",
+    "kev": true,
+    "kev_date_added": "2025-09-25",
+    "affected": [
+      {
+        "train": "9.12",
+        "introduced": null,
+        "fixed": "9.12.4.72",
+        "note": "From the event-response page note; the advisory says this hidden release is for ASA 5500-X models"
+      },
+      {
+        "train": "9.14",
+        "introduced": null,
+        "fixed": "9.14.4.28",
+        "note": "From the event-response page note; the advisory says this hidden release is for ASA 5500-X models"
+      },
+      {
+        "train": "9.16",
+        "introduced": null,
+        "fixed": "9.16.4.85"
+      },
+      {
+        "train": "9.17",
+        "introduced": null,
+        "fixed": null,
+        "note": "Cisco says migrate to a fixed release"
+      },
+      {
+        "train": "9.18",
+        "introduced": null,
+        "fixed": "9.18.4.67"
+      },
+      {
+        "train": "9.19",
+        "introduced": null,
+        "fixed": null,
+        "note": "Cisco says migrate to a fixed release"
+      },
+      {
+        "train": "9.20",
+        "introduced": null,
+        "fixed": "9.20.4.10"
+      },
+      {
+        "train": "9.22",
+        "introduced": null,
+        "fixed": "9.22.2.14"
+      },
+      {
+        "train": "9.23",
+        "introduced": null,
+        "fixed": "9.23.1.19"
+      }
+    ],
+    "condition": "SSL VPN ('webvpn' + 'enable <interface>'), AnyConnect IKEv2 remote access with client services, or Mobile User Security (MUS) enabled",
+    "condition_key": "webvpn",
+    "summary": "An unauthenticated remote attacker can reach restricted remote-access-VPN URL endpoints without logging in, which was used to chain into CVE-2025-20333.",
+    "workaround": null,
+    "notes": "Per-train first-fixed values come from Cisco's Event Response page (column 'First Fixed Release for CVE-2025-20362'). NVD and Cisco CVSS differ; NVD primary used.",
+    "sources": [
+      "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-webvpn-YROOTUW",
+      "https://sec.cloudapps.cisco.com/security/center/resources/asa_ftd_continued_attacks",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-20362",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2022-40684",
+    "related_cves": [],
+    "vendor": "fortinet",
+    "os": "FortiOS",
+    "title": "Authentication bypass in administrative interface",
+    "advisory_id": "FG-IR-22-377",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cvss_score": 9.8,
+    "cvss_source": "NVD (matches Fortinet)",
+    "kev": true,
+    "kev_date_added": "2022-10-11",
+    "affected": [
+      {
+        "train": "7.2",
+        "introduced": null,
+        "fixed": "7.2.2"
+      },
+      {
+        "train": "7.0",
+        "introduced": null,
+        "fixed": "7.0.7",
+        "note": "FG6000F and 7000E/F platforms: Fortinet says upgrade to 7.0.5 B8001 or above"
+      }
+    ],
+    "condition": "HTTP/HTTPS administrative interface reachable",
+    "condition_key": "mgmt_web",
+    "summary": "An unauthenticated attacker can perform administrative operations via crafted HTTP/HTTPS requests to the admin interface, e.g. downloading the config or adding a super_admin account.",
+    "workaround": "Disable the HTTP/HTTPS administrative interface, or limit the IP addresses that can reach it with local-in policies.",
+    "notes": "FortiOS 6.4, 6.2 listed as not affected. Affected: 7.2.0-7.2.1 and 7.0.0-7.0.6.",
+    "sources": [
+      "https://www.fortiguard.com/psirt/FG-IR-22-377",
+      "https://nvd.nist.gov/vuln/detail/CVE-2022-40684",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2022-42475",
+    "related_cves": [],
+    "vendor": "fortinet",
+    "os": "FortiOS",
+    "title": "Heap-based buffer overflow in sslvpnd",
+    "advisory_id": "FG-IR-22-398",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cvss_score": 9.8,
+    "cvss_source": "NVD (matches Fortinet)",
+    "kev": true,
+    "kev_date_added": "2022-12-13",
+    "affected": [
+      {
+        "train": "7.2",
+        "introduced": null,
+        "fixed": "7.2.3"
+      },
+      {
+        "train": "7.0",
+        "introduced": null,
+        "fixed": "7.0.9"
+      },
+      {
+        "train": "6.4",
+        "introduced": null,
+        "fixed": "6.4.11"
+      },
+      {
+        "train": "6.2",
+        "introduced": null,
+        "fixed": "6.2.12"
+      },
+      {
+        "train": "6.0",
+        "introduced": null,
+        "fixed": "6.0.16"
+      },
+      {
+        "train": "5.6",
+        "introduced": null,
+        "fixed": null,
+        "note": "All versions affected; migrate to a fixed release"
+      },
+      {
+        "train": "5.4",
+        "introduced": null,
+        "fixed": null,
+        "note": "All versions affected; migrate to a fixed release"
+      },
+      {
+        "train": "5.2",
+        "introduced": null,
+        "fixed": null,
+        "note": "All versions affected; migrate to a fixed release"
+      },
+      {
+        "train": "5.0",
+        "introduced": null,
+        "fixed": null,
+        "note": "All versions affected; migrate to a fixed release"
+      }
+    ],
+    "condition": "SSL-VPN enabled",
+    "condition_key": "ssl_vpn",
+    "summary": "A remote unauthenticated attacker can trigger a heap overflow in the SSL-VPN daemon and execute arbitrary code or commands.",
+    "workaround": "Disable SSL-VPN.",
+    "notes": "Separate FortiOS-6K7K rows (different fixed builds, e.g. 6K7K 6.4 fixed in 6.4.10, 6.0 in 6.0.15; the 6K7K 7.0 row oddly says affected through 7.0.8, upgrade to 7.0.8) are not encoded; they apply only to FortiGate 6000/7000 platforms.",
+    "sources": [
+      "https://www.fortiguard.com/psirt/FG-IR-22-398",
+      "https://nvd.nist.gov/vuln/detail/CVE-2022-42475",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2023-27997",
+    "related_cves": [],
+    "vendor": "fortinet",
+    "os": "FortiOS",
+    "title": "Heap buffer overflow in sslvpn pre-authentication",
+    "advisory_id": "FG-IR-23-097",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cvss_score": 9.8,
+    "cvss_source": "NVD (matches Fortinet)",
+    "kev": true,
+    "kev_date_added": "2023-06-13",
+    "affected": [
+      {
+        "train": "7.2",
+        "introduced": null,
+        "fixed": "7.2.5"
+      },
+      {
+        "train": "7.0",
+        "introduced": null,
+        "fixed": "7.0.12"
+      },
+      {
+        "train": "6.4",
+        "introduced": null,
+        "fixed": "6.4.13"
+      },
+      {
+        "train": "6.2",
+        "introduced": null,
+        "fixed": "6.2.14"
+      },
+      {
+        "train": "6.0",
+        "introduced": null,
+        "fixed": "6.0.17"
+      }
+    ],
+    "condition": "SSL-VPN enabled",
+    "condition_key": "ssl_vpn",
+    "summary": "A remote attacker can trigger a pre-authentication heap overflow in SSL-VPN and execute arbitrary code or commands.",
+    "workaround": "Disable SSL-VPN.",
+    "notes": "FortiOS 7.4 not affected. FortiOS-6K7K rows list only specific affected builds with different fixes (e.g. 6K7K 6.2 fixed in 6.2.15) and are not encoded.",
+    "sources": [
+      "https://www.fortiguard.com/psirt/FG-IR-23-097",
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-27997",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2024-21762",
+    "related_cves": [],
+    "vendor": "fortinet",
+    "os": "FortiOS",
+    "title": "Out-of-bound Write in sslvpnd",
+    "advisory_id": "FG-IR-24-015",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cvss_score": 9.8,
+    "cvss_source": "NVD (matches Fortinet)",
+    "kev": true,
+    "kev_date_added": "2024-02-09",
+    "affected": [
+      {
+        "train": "7.4",
+        "introduced": null,
+        "fixed": "7.4.3"
+      },
+      {
+        "train": "7.2",
+        "introduced": null,
+        "fixed": "7.2.7"
+      },
+      {
+        "train": "7.0",
+        "introduced": null,
+        "fixed": "7.0.14"
+      },
+      {
+        "train": "6.4",
+        "introduced": null,
+        "fixed": "6.4.15"
+      },
+      {
+        "train": "6.2",
+        "introduced": null,
+        "fixed": "6.2.16"
+      },
+      {
+        "train": "6.0",
+        "introduced": null,
+        "fixed": "6.0.18"
+      }
+    ],
+    "condition": "SSL-VPN enabled",
+    "condition_key": "ssl_vpn",
+    "summary": "A remote unauthenticated attacker can send crafted HTTP requests that cause an out-of-bounds write and execute arbitrary code or commands.",
+    "workaround": "Disable SSL VPN (disabling webmode alone is not a valid workaround).",
+    "notes": "Affected ranges start at x.y.0 in every listed train. Fortinet also offers an IPS virtual patch (FMWP db 24.020).",
+    "sources": [
+      "https://www.fortiguard.com/psirt/FG-IR-24-015",
+      "https://nvd.nist.gov/vuln/detail/CVE-2024-21762",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2024-55591",
+    "related_cves": [
+      "CVE-2025-24472"
+    ],
+    "vendor": "fortinet",
+    "os": "FortiOS",
+    "title": "Authentication bypass in Node.js websocket module and CSF requests",
+    "advisory_id": "FG-IR-24-535",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cvss_score": 9.8,
+    "cvss_source": "NVD (matches Fortinet)",
+    "kev": true,
+    "kev_date_added": "2025-01-14",
+    "affected": [
+      {
+        "train": "7.0",
+        "introduced": null,
+        "fixed": "7.0.17"
+      }
+    ],
+    "condition": "HTTP/HTTPS administrative interface reachable (CSF-proxy variant CVE-2025-24472 also needs Security Fabric enabled)",
+    "condition_key": "mgmt_web",
+    "summary": "A remote attacker can gain super-admin privileges via crafted requests to the Node.js websocket module or crafted CSF proxy requests.",
+    "workaround": "Disable the HTTP/HTTPS administrative interface or limit the IP addresses that can reach it via local-in policies (for the CSF issue, disable Security Fabric).",
+    "notes": "Only FortiOS 7.0.0 through 7.0.16 affected; 7.6, 7.4, 7.2 and 6.4 listed as not affected.",
+    "sources": [
+      "https://www.fortiguard.com/psirt/FG-IR-24-535",
+      "https://nvd.nist.gov/vuln/detail/CVE-2024-55591",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2023-36845",
+    "related_cves": [
+      "CVE-2023-36844",
+      "CVE-2023-36846",
+      "CVE-2023-36847",
+      "CVE-2023-36851"
+    ],
+    "vendor": "juniper",
+    "os": "Junos OS",
+    "title": "Junos OS: EX and SRX Series: A PHP vulnerability in J-Web allows an unauthenticated to control an important environment variable",
+    "advisory_id": "JSA72300",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cvss_score": 9.8,
+    "cvss_source": "Juniper via NVD (NVD has no own score)",
+    "kev": true,
+    "kev_date_added": "2023-11-13",
+    "affected": [
+      {
+        "train": "20.4",
+        "introduced": null,
+        "fixed": "20.4R3-S9",
+        "note": "Juniper's range is 'all versions before 20.4R3-S9', so every release older than 20.4 is also affected with no fix"
+      },
+      {
+        "train": "21.1",
+        "introduced": null,
+        "fixed": null,
+        "note": "All 21.1 versions affected; no fix listed"
+      },
+      {
+        "train": "21.2",
+        "introduced": null,
+        "fixed": "21.2R3-S7"
+      },
+      {
+        "train": "21.3",
+        "introduced": null,
+        "fixed": "21.3R3-S5"
+      },
+      {
+        "train": "21.4",
+        "introduced": null,
+        "fixed": "21.4R3-S5"
+      },
+      {
+        "train": "22.1",
+        "introduced": null,
+        "fixed": "22.1R3-S4"
+      },
+      {
+        "train": "22.2",
+        "introduced": null,
+        "fixed": "22.2R3-S2"
+      },
+      {
+        "train": "22.3",
+        "introduced": null,
+        "fixed": "22.3R3-S1",
+        "also_fixed": [
+          "22.3R2-S2"
+        ]
+      },
+      {
+        "train": "22.4",
+        "introduced": null,
+        "fixed": "22.4R3",
+        "also_fixed": [
+          "22.4R2-S1"
+        ]
+      },
+      {
+        "train": "23.2",
+        "introduced": null,
+        "fixed": "23.2R2",
+        "also_fixed": [
+          "23.2R1-S1"
+        ]
+      }
+    ],
+    "condition": "J-Web enabled ('system services web-management http' or 'https'); EX and SRX Series only",
+    "condition_key": "jweb",
+    "summary": "An unauthenticated network attacker can control the PHPRC environment variable through J-Web and, combined with the related file-upload bugs, execute code remotely.",
+    "workaround": "Disable J-Web, or limit access to only trusted hosts.",
+    "notes": "The JSA72300 page on supportportal.juniper.net is a JavaScript app and could not be fetched; version data comes from Juniper's own CNA record on CVE.org (the record NVD republishes). Juniper's 23.4R1 is the first 23.4 release and is fixed. The related CVEs have slightly different fixed builds (e.g. CVE-2023-36851 needs 21.2R3-S8, 21.4R3-S6, 22.1R3-S5, 22.2R3-S3, 22.3R3-S2); to clear the whole J-Web chain use the highest per train. Applies only to EX/SRX platforms; the OS version alone cannot tell the platform.",
+    "sources": [
+      "https://supportportal.juniper.net/JSA72300",
+      "https://cveawg.mitre.org/api/cve/CVE-2023-36845",
+      "https://cveawg.mitre.org/api/cve/CVE-2023-36844",
+      "https://cveawg.mitre.org/api/cve/CVE-2023-36846",
+      "https://cveawg.mitre.org/api/cve/CVE-2023-36847",
+      "https://cveawg.mitre.org/api/cve/CVE-2023-36851",
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-36845",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ],
+    "affects_older_trains": true
+  },
+  {
+    "cve": "CVE-2025-21590",
+    "related_cves": [],
+    "vendor": "juniper",
+    "os": "Junos OS",
+    "title": "Junos OS: An local attacker with shell access can execute arbitrary code",
+    "advisory_id": "JSA93446",
+    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:N/I:H/A:N",
+    "cvss_score": 4.4,
+    "cvss_source": "Juniper via NVD (NVD has no own score)",
+    "kev": true,
+    "kev_date_added": "2025-03-13",
+    "affected": [
+      {
+        "train": "21.2",
+        "introduced": null,
+        "fixed": "21.2R3-S9",
+        "note": "Range is 'all versions before 21.2R3-S9', so older trains are also affected with no fix"
+      },
+      {
+        "train": "21.4",
+        "introduced": null,
+        "fixed": "21.4R3-S10"
+      },
+      {
+        "train": "22.2",
+        "introduced": null,
+        "fixed": "22.2R3-S6"
+      },
+      {
+        "train": "22.4",
+        "introduced": null,
+        "fixed": "22.4R3-S6"
+      },
+      {
+        "train": "23.2",
+        "introduced": null,
+        "fixed": "23.2R2-S3"
+      },
+      {
+        "train": "23.4",
+        "introduced": null,
+        "fixed": "23.4R2-S4"
+      },
+      {
+        "train": "24.2",
+        "introduced": null,
+        "fixed": "24.2R2",
+        "also_fixed": [
+          "24.2R1-S2"
+        ]
+      }
+    ],
+    "condition": null,
+    "condition_key": "none",
+    "summary": "A local attacker with high privileges and shell access can inject and run arbitrary code in the kernel context, compromising device integrity (not exploitable from the Junos CLI alone).",
+    "workaround": "Restrict shell access to trusted users only.",
+    "notes": "Data from Juniper's CNA record on CVE.org; the JSA93446 portal page could not be fetched. Juniper says the fix is not on all platforms in these releases: SRX300 Series needs 21.2R3-S9, 23.4R2-S5 or 24.4R1; SRX550HM 22.2R3-S7; EX4300 Series (except EX4300-48MP) and EX4600 (except EX4650) 21.4R3-S11; ACX1000/1100/2100/2200/4000/500 and MX104 21.2R3-S9. Trains 21.3, 22.1, 22.3, 23.1 are not listed (likely end of life); treat as unknown. Low CVSS but exploited by a state actor on end-of-life MX routers.",
+    "sources": [
+      "https://supportportal.juniper.net/JSA93446",
+      "https://cveawg.mitre.org/api/cve/CVE-2025-21590",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-21590",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2024-3400",
+    "related_cves": [],
+    "vendor": "paloalto",
+    "os": "PAN-OS",
+    "title": "PAN-OS: Arbitrary File Creation Leads to OS Command Injection Vulnerability in GlobalProtect",
+    "advisory_id": "CVE-2024-3400",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "cvss_score": 10.0,
+    "cvss_source": "NVD (matches Palo Alto CNA v3.1)",
+    "kev": true,
+    "kev_date_added": "2024-04-12",
+    "affected": [
+      {
+        "train": "10.2",
+        "introduced": null,
+        "fixed": "10.2.9-h1",
+        "also_fixed": [
+          "10.2.0-h3",
+          "10.2.1-h2",
+          "10.2.2-h5",
+          "10.2.3-h13",
+          "10.2.4-h16",
+          "10.2.5-h6",
+          "10.2.6-h3",
+          "10.2.7-h8",
+          "10.2.8-h3"
+        ]
+      },
+      {
+        "train": "11.0",
+        "introduced": null,
+        "fixed": "11.0.4-h1",
+        "also_fixed": [
+          "11.0.0-h3",
+          "11.0.1-h4",
+          "11.0.2-h4",
+          "11.0.3-h10"
+        ]
+      },
+      {
+        "train": "11.1",
+        "introduced": null,
+        "fixed": "11.1.2-h3",
+        "also_fixed": [
+          "11.1.0-h3",
+          "11.1.1-h1"
+        ]
+      }
+    ],
+    "condition": "GlobalProtect gateway or GlobalProtect portal configured",
+    "condition_key": "globalprotect",
+    "summary": "An unauthenticated attacker can create arbitrary files via GlobalProtect leading to OS command injection and code execution as root on the firewall.",
+    "workaround": "Customers with Threat Prevention can block attacks with Threat IDs 95187, 95189 and 95191, provided vulnerability protection is applied to the GlobalProtect interface (disabling device telemetry is no longer an effective mitigation).",
+    "notes": "PAN-OS 9.0, 9.1, 10.0, 10.1 not affected. Fixes are per maintenance release: a version is fixed if it is at or above 'fixed', or at or above the also_fixed hotfix on its own maintenance release (e.g. 10.2.8-h3). Azure marketplace names hotfixes differently (11.1.2-h3 = 11.1.203).",
+    "sources": [
+      "https://security.paloaltonetworks.com/CVE-2024-3400",
+      "https://security.paloaltonetworks.com/json/CVE-2024-3400",
+      "https://nvd.nist.gov/vuln/detail/CVE-2024-3400",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2024-0012",
+    "related_cves": [
+      "CVE-2024-9474"
+    ],
+    "vendor": "paloalto",
+    "os": "PAN-OS",
+    "title": "PAN-OS: Authentication Bypass in the Management Web Interface (PAN-SA-2024-0015)",
+    "advisory_id": "CVE-2024-0012",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cvss_score": 9.8,
+    "cvss_source": "NVD (Palo Alto publishes CVSS 4.0 only: 9.3)",
+    "kev": true,
+    "kev_date_added": "2024-11-18",
+    "affected": [
+      {
+        "train": "10.2",
+        "introduced": null,
+        "fixed": "10.2.12-h2",
+        "also_fixed": [
+          "10.2.0-h4",
+          "10.2.1-h3",
+          "10.2.2-h6",
+          "10.2.3-h14",
+          "10.2.4-h32",
+          "10.2.5-h9",
+          "10.2.6-h6",
+          "10.2.7-h18",
+          "10.2.8-h15",
+          "10.2.9-h16",
+          "10.2.10-h9",
+          "10.2.11-h6"
+        ]
+      },
+      {
+        "train": "11.0",
+        "introduced": null,
+        "fixed": "11.0.6-h1",
+        "also_fixed": [
+          "11.0.0-h4",
+          "11.0.1-h5",
+          "11.0.2-h5",
+          "11.0.3-h13",
+          "11.0.4-h6",
+          "11.0.5-h2"
+        ]
+      },
+      {
+        "train": "11.1",
+        "introduced": null,
+        "fixed": "11.1.5-h1",
+        "also_fixed": [
+          "11.1.0-h4",
+          "11.1.1-h2",
+          "11.1.2-h15",
+          "11.1.3-h11",
+          "11.1.4-h7"
+        ]
+      },
+      {
+        "train": "11.2",
+        "introduced": null,
+        "fixed": "11.2.4-h1",
+        "also_fixed": [
+          "11.2.0-h1",
+          "11.2.1-h1",
+          "11.2.2-h2",
+          "11.2.3-h3"
+        ]
+      }
+    ],
+    "condition": "Management web interface reachable from the internet or untrusted networks (directly or via a dataplane interface with a management profile)",
+    "condition_key": "mgmt_web",
+    "summary": "An unauthenticated attacker with network access to the management web interface can gain PAN-OS administrator privileges and chain CVE-2024-9474 for root.",
+    "workaround": "Restrict access to the management web interface to only trusted internal IP addresses (Threat Prevention IDs 95746, 95747, 95752, 95753, 95759, 95763 can also block attacks).",
+    "notes": "PAN-OS 10.1 not affected by this CVE (but is affected by CVE-2024-9474). Same per-maintenance-release hotfix semantics as CVE-2024-3400.",
+    "sources": [
+      "https://security.paloaltonetworks.com/CVE-2024-0012",
+      "https://security.paloaltonetworks.com/json/CVE-2024-0012",
+      "https://nvd.nist.gov/vuln/detail/CVE-2024-0012",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2024-9474",
+    "related_cves": [
+      "CVE-2024-0012"
+    ],
+    "vendor": "paloalto",
+    "os": "PAN-OS",
+    "title": "PAN-OS: Privilege Escalation (PE) Vulnerability in the Web Management Interface",
+    "advisory_id": "CVE-2024-9474",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+    "cvss_score": 7.2,
+    "cvss_source": "NVD (Palo Alto publishes CVSS 4.0 only: 6.9)",
+    "kev": true,
+    "kev_date_added": "2024-11-18",
+    "affected": [
+      {
+        "train": "10.1",
+        "introduced": null,
+        "fixed": "10.1.14-h6",
+        "also_fixed": [
+          "10.1.3-h4",
+          "10.1.6-h9",
+          "10.1.8-h8",
+          "10.1.9-h14",
+          "10.1.10-h9",
+          "10.1.11-h10",
+          "10.1.12-h3",
+          "10.1.13-h5"
+        ]
+      },
+      {
+        "train": "10.2",
+        "introduced": null,
+        "fixed": "10.2.12-h2",
+        "also_fixed": [
+          "10.2.0-h4",
+          "10.2.1-h3",
+          "10.2.2-h6",
+          "10.2.3-h14",
+          "10.2.4-h32",
+          "10.2.5-h9",
+          "10.2.6-h6",
+          "10.2.7-h18",
+          "10.2.8-h15",
+          "10.2.9-h16",
+          "10.2.10-h9",
+          "10.2.11-h6"
+        ]
+      },
+      {
+        "train": "11.0",
+        "introduced": null,
+        "fixed": "11.0.6-h1",
+        "also_fixed": [
+          "11.0.0-h4",
+          "11.0.1-h5",
+          "11.0.2-h5",
+          "11.0.3-h13",
+          "11.0.4-h6",
+          "11.0.5-h2"
+        ]
+      },
+      {
+        "train": "11.1",
+        "introduced": null,
+        "fixed": "11.1.5-h1",
+        "also_fixed": [
+          "11.1.0-h4",
+          "11.1.1-h2",
+          "11.1.2-h15",
+          "11.1.3-h11",
+          "11.1.4-h7"
+        ]
+      },
+      {
+        "train": "11.2",
+        "introduced": null,
+        "fixed": "11.2.4-h1",
+        "also_fixed": [
+          "11.2.0-h1",
+          "11.2.1-h1",
+          "11.2.2-h2",
+          "11.2.3-h3"
+        ]
+      }
+    ],
+    "condition": "Management web interface reachable from the internet or untrusted networks",
+    "condition_key": "mgmt_web",
+    "summary": "A PAN-OS administrator with web management access can escalate to root; chained with CVE-2024-0012 this is unauthenticated root.",
+    "workaround": "Restrict access to the management web interface to only trusted internal IP addresses.",
+    "notes": "Same per-maintenance-release hotfix semantics as CVE-2024-3400.",
+    "sources": [
+      "https://security.paloaltonetworks.com/CVE-2024-9474",
+      "https://security.paloaltonetworks.com/json/CVE-2024-9474",
+      "https://nvd.nist.gov/vuln/detail/CVE-2024-9474",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  },
+  {
+    "cve": "CVE-2025-0108",
+    "related_cves": [],
+    "vendor": "paloalto",
+    "os": "PAN-OS",
+    "title": "PAN-OS: Authentication Bypass in the Management Web Interface",
+    "advisory_id": "CVE-2025-0108",
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "cvss_score": 9.1,
+    "cvss_source": "NVD (Palo Alto publishes CVSS 4.0 only: 8.8)",
+    "kev": true,
+    "kev_date_added": "2025-02-18",
+    "affected": [
+      {
+        "train": "10.1",
+        "introduced": null,
+        "fixed": "10.1.14-h9"
+      },
+      {
+        "train": "10.2",
+        "introduced": null,
+        "fixed": "10.2.13-h3",
+        "also_fixed": [
+          "10.2.7-h24",
+          "10.2.8-h21",
+          "10.2.9-h21",
+          "10.2.10-h14",
+          "10.2.11-h12",
+          "10.2.12-h6"
+        ]
+      },
+      {
+        "train": "11.0",
+        "introduced": null,
+        "fixed": null,
+        "note": "End of life; Palo Alto says upgrade to a supported fixed version"
+      },
+      {
+        "train": "11.1",
+        "introduced": null,
+        "fixed": "11.1.6-h1",
+        "also_fixed": [
+          "11.1.2-h18",
+          "11.1.4-h13"
+        ]
+      },
+      {
+        "train": "11.2",
+        "introduced": null,
+        "fixed": "11.2.5",
+        "also_fixed": [
+          "11.2.4-h4"
+        ]
+      }
+    ],
+    "condition": "Management web interface reachable from the internet or untrusted networks",
+    "condition_key": "mgmt_web",
+    "summary": "An unauthenticated attacker with network access to the management web interface can bypass authentication and invoke certain PHP scripts, hurting confidentiality and integrity; seen chained with CVE-2024-9474 and CVE-2025-0111.",
+    "workaround": "Restrict management interface access to only trusted internal IP addresses.",
+    "notes": "Advisory also says all older unsupported PAN-OS versions should upgrade to a supported fixed version. Same per-maintenance-release hotfix semantics as CVE-2024-3400.",
+    "sources": [
+      "https://security.paloaltonetworks.com/CVE-2025-0108",
+      "https://security.paloaltonetworks.com/json/CVE-2025-0108",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-0108",
+      "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    ]
+  }
+]

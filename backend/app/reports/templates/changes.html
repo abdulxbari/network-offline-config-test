@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "macros.html" as x %}
+{% block body %}
+{{ x.document_control(m) }}
+
+{% if changes.available %}
+{{ x.contents([('summary', '1  Summary of changes'), ('new', '2  New findings'), ('fixed', '3  Fixed findings'), ('still', '4  Still open'),
+  ('trend', '5  Trend'), ('method', '6  How the comparison works')]) }}
+{% else %}
+{{ x.contents([('summary', '1  Summary of changes'), ('trend', '5  Trend'), ('method', '6  How the comparison works')]) }}
+{% endif %}
+
+<section class="pb" id="summary">
+  {{ x.heading('1', 'Summary of changes', 'summary') }}
+  {% if not changes.available %}
+    <div class="callout">{{ changes.reason }}</div>
+  {% else %}
+  <p>This report compares the assessment run of <b>{{ changes.targetDate }}</b> with {{ changes.baseLabel }} (<b>{{ changes.baseDate }}</b>).</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v" style="color: var(--critical)">{{ changes.new|length }}</div><div class="l">New findings</div></div>
+    <div class="kpi"><div class="v" style="color: var(--ok)">{{ changes.fixed|length }}</div><div class="l">Fixed findings</div></div>
+    <div class="kpi"><div class="v">{{ changes.stillCount }}</div><div class="l">Still open</div></div>
+    <div class="kpi"><div class="v">{{ k.devices }}</div><div class="l">Devices now</div></div>
+  </div>
+  <h3>Key measures</h3>
+  <table>
+    <thead><tr><th>Measure</th><th class="num">Before</th><th class="num">Now</th><th class="num">Change</th></tr></thead>
+    <tbody>{% for r in changes.kpis %}<tr><td>{{ r.label }}</td><td class="num">{{ r.before }}</td><td class="num"><b>{{ r.after }}</b></td>
+      <td class="num" style="color: {{ 'var(--ok)' if r.better else ('var(--critical)' if r.after != r.before else 'inherit') }}">{{ '%+d'|format(r.after - r.before) }}</td></tr>{% endfor %}
+      {% for f in changes.frameworks %}<tr><td>{{ f.id|upper }} compliance %</td><td class="num">{{ f.before if f.before is not none else '–' }}</td><td class="num"><b>{{ f.after if f.after is not none else '–' }}</b></td>
+      <td class="num">{% if f.before is not none and f.after is not none %}{{ '%+d'|format(f.after - f.before) }}{% else %}–{% endif %}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if changes.devicesAdded or changes.devicesRemoved %}
+  <p class="small" style="margin-top:8pt">{% if changes.devicesAdded %}Devices with findings for the first time: {{ changes.devicesAdded|join(', ') }}. {% endif %}
+    {% if changes.devicesRemoved %}Devices with no remaining findings, or no longer assessed: {{ changes.devicesRemoved|join(', ') }}.{% endif %}</p>
+  {% endif %}
+  {% endif %}
+</section>
+
+{% macro change_table(rows, empty) %}
+<table>
+  <thead><tr><th>Severity</th><th>Finding</th><th>Device</th><th>Detail</th></tr></thead>
+  <tbody>{% for f in rows %}<tr><td>{{ x.sev(f.severity) }}</td><td><b>{{ f.title }}</b><br><span class="id">{{ f.checkId }}</span></td><td>{{ f.hostname }}</td><td class="small">{{ f.detail }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">{{ empty }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endmacro %}
+
+{% if changes.available %}
+<section class="pb" id="new">{{ x.heading('2', 'New findings', 'new') }}
+  <p class="small muted">Present now, absent before: newly introduced, or on newly added devices or configuration.</p>
+  {{ change_table(changes.new, 'No new findings.') }}</section>
+<section id="fixed">{{ x.heading('3', 'Fixed findings', 'fixed') }}
+  <p class="small muted">Present before, absent now: the configuration no longer has the weakness (or the device was removed).</p>
+  {{ change_table(changes.fixed, 'Nothing was fixed between these runs.') }}</section>
+<section class="pb" id="still">{{ x.heading('4', 'Still open', 'still') }}
+  {{ change_table(changes.still[:60], 'Nothing carried over.') }}
+  {% if changes.still|length > 60 %}<p class="small muted">and {{ changes.still|length - 60 }} more; see the technical report for all of them.</p>{% endif %}</section>
+{% endif %}
+
+<section id="trend">
+  {{ x.heading('5', 'Trend', 'trend') }}
+  {% if trend.svg %}<div class="keep">{{ trend.svg|safe }}</div>{% else %}<p class="muted">A trend needs at least two finished runs or linked assessments.</p>{% endif %}
+</section>
+
+<section id="method">
+  {{ x.heading('6', 'How the comparison works', 'method') }}
+  <p class="small">Each finished assessment run stores the list of its open findings, identified by device, check and what was found. A finding is
+    <b>new</b> if that identity is present in the later run only, <b>fixed</b> if present in the earlier run only, and <b>still open</b> if present in both.
+    Findings accepted as risk or marked false positive between runs are not counted as open. Renaming a device makes its findings appear as fixed
+    and new.</p>
+  {{ x.disclaimer(m) }}
+</section>
+{% endblock %}

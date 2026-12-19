@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% import "macros.html" as x %}
+{% block body %}
+{{ x.document_control(m) }}
+
+{{ x.contents([('overview', '1  Overview'), ('rating', '2  Prioritisation method'), ('register', '3  Action register'),
+  ('changes', '4  Change plan by device'), ('verify', '5  Verification and closure'), ('evidence', 'Appendix A  Evidence register')]) }}
+
+<section class="pb" id="overview">
+  {{ x.heading('1', 'Overview', 'overview') }}
+  <p>This plan turns the {{ k.openFindings }} open finding{{ 's' if k.openFindings != 1 }} from the assessment of {{ devices|length }} device{{ 's' if devices|length != 1 }}
+    into {{ actions|length }} action{{ 's' if actions|length != 1 }}, one for each failed check, ordered by priority. Each action lists the devices to change,
+    a target date from the issue date of this plan, and the configuration commands for each platform.</p>
+  {{ x.verdict(overall, 'Current risk') }}
+  <table>
+    <thead><tr><th>Priority</th><th class="num">Actions</th><th class="num">Devices</th><th>Complete by</th></tr></thead>
+    <tbody>{% for w in waves %}<tr><td>{{ x.sev(w.severity, w.label) }}</td><td class="num">{{ w.count }}</td><td class="num">{{ w.devices }}</td><td>{{ w.due }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <div class="callout" style="margin-top:10pt"><b>How to use this plan.</b> Assign an owner to each action in the register, raise change requests from the
+    device change plans in section 4, and record progress in the status column. After the changes, upload the new configurations and run the assessment again:
+    fixed findings close automatically, and the next version of this plan will show only what remains.</div>
+</section>
+
+{{ x.rating_method(rating, '2') }}
+
+<section class="pb" id="register">
+  {{ x.heading('3', 'Action register', 'register') }}
+  <table>
+    <thead><tr><th style="width:6%">ID</th><th style="width:7%">Priority</th><th>Action</th><th style="width:18%">Devices</th><th style="width:11%">Due</th><th style="width:7%">Effort</th><th style="width:10%">Owner</th><th style="width:8%">Status</th></tr></thead>
+    <tbody>{% for a in actions %}<tr><td class="mono small">{{ a.action }}</td><td>{{ x.sev(a.severity, a.priority) }}</td>
+      <td><b>{{ a.fix }}</b><br><span class="small muted">Resolves: {{ a.title }} ({{ a.checkId }}, {{ a.instances }} finding{{ 's' if a.instances != 1 }})</span>
+        {% if a.compliance %}<br><span class="small muted">Controls: {{ a.compliance|join(', ') }}</span>{% endif %}</td>
+      <td class="small">{{ a.hosts|join(', ') }}</td><td class="nowrap small">{{ a.due }}</td><td class="small">{{ a.effort }}</td><td></td><td class="small">Open</td></tr>
+    {% else %}<tr><td colspan="8" class="muted">No open findings. Nothing to remediate.</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="small muted" style="margin-top:6pt">Effort is an indication from the number of devices affected: Low (1–2), Medium (3–6), High (7 or more).</p>
+</section>
+
+<section class="pb" id="changes">
+  {{ x.heading('4', 'Change plan by device', 'changes') }}
+  <p class="small muted">Commands for each device, most urgent first. Values in &lt;angle brackets&gt; must be replaced. Back up the running configuration
+    before each change, apply changes in an approved window, and keep console or out-of-band access available in case a management change locks you out.</p>
+  {% for d in changePlan %}
+  <div class="finding" style="break-inside: auto">
+    <div class="fh"><span class="ttl">{{ d.hostname }}</span><span class="small muted">{{ d.platform }} · {{ d.changes|length }} change{{ 's' if d.changes|length != 1 }}</span></div>
+    <div class="fb">
+    {% for c in d.changes %}
+      <div class="keep" style="margin-bottom:8pt">
+        <div class="small"><span class="mono">{{ c.action }}</span> · {{ x.sev(c.severity, c.priority ~ ' ' ~ c.severityLabel) }} · <b>{{ c.title }}</b></div>
+        {% if c.details %}<div class="small muted">{{ c.details[:4]|join('; ') }}{{ '…' if c.details|length > 4 }}</div>{% endif %}
+        <div class="small" style="margin:2pt 0 3pt">{{ c.summary }}</div>
+        <pre>{{ c.cli }}</pre>
+      </div>
+    {% endfor %}
+    </div>
+  </div>
+  {% else %}<p class="muted">No device needs changes.</p>{% endfor %}
+</section>
+
+<section class="pb" id="verify">
+  {{ x.heading('5', 'Verification and closure', 'verify') }}
+  <ol class="tight">
+    <li><b>Prepare.</b> Raise a change request per device or per action, referencing the action IDs in this plan. Confirm rollback steps.</li>
+    <li><b>Back up.</b> Save the current running configuration of each device before changing it.</li>
+    <li><b>Apply.</b> Apply the commands in section 4 during the approved window, replacing placeholder values.</li>
+    <li><b>Check service.</b> Confirm management access, routing and business traffic still work as expected.</li>
+    <li><b>Re-assess.</b> Export the new configurations and run the assessment again in the ABH2 Offline Network Test Tool. Findings that no longer appear are closed.</li>
+    <li><b>Record exceptions.</b> Where an action cannot be completed, record a risk acceptance with a justification and review date, so it appears in future reports.</li>
+  </ol>
+  <h3>Sign-off</h3>
+  <table class="sign">
+    <thead><tr><th style="width:30%">Role</th><th style="width:30%">Name</th><th style="width:25%">Signature</th><th>Date</th></tr></thead>
+    <tbody><tr><td>Remediation owner</td><td></td><td></td><td></td></tr><tr><td>Change approver</td><td></td><td></td><td></td></tr><tr><td>Verified by (re-assessment)</td><td></td><td></td><td></td></tr></tbody>
+  </table>
+</section>
+
+<div class="pb"></div>
+{{ x.evidence_register(evidenceFiles, 'Appendix A') }}
+{{ x.disclaimer(m) }}
+{% endblock %}

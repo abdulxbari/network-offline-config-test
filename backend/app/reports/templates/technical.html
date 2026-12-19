@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% import "macros.html" as x %}
+{% block body %}
+{{ x.document_control(m) }}
+
+{% set sections = [('summary', '1  Executive summary'), ('scope', '2  Scope and methodology'), ('rating', '3  Risk rating method'),
+  ('findings-summary', '4  Summary of findings'), ('findings', '5  Detailed findings'), ('exposure', '6  Network exposure analysis'),
+  ('compliance', '7  Compliance mapping'), ('assets', '8  Asset inventory')] %}
+{% if decisions %}{% set sections = sections + [('exceptions', '9  Risk acceptances and exceptions')] %}{% endif %}
+{% set sections = sections + [('evidence', 'Appendix A  Evidence register'), ('tests', 'Appendix B  Tests performed'), ('glossary', 'Appendix C  Glossary')] %}
+{{ x.contents(sections) }}
+
+<section class="pb" id="summary">
+  {{ x.heading('1', 'Executive summary', 'summary') }}
+  {{ x.verdict(overall) }}
+  <p>{{ summary }}</p>
+  {{ x.kpi_row(k, m) }}
+  <div class="grid2" style="margin-top:12pt">
+    <div><h4>Open findings by severity</h4>{{ x.severity_bars(bySeverity) }}</div>
+    <div><h4>Compliance</h4>{% for f in frameworks %}<div class="small" style="margin-bottom:4pt">{{ f.name }} <b style="float:right">{{ f.score if f.score is not none else '–' }}{{ '%' if f.score is not none }}</b>
+      <div class="meter" style="margin-top:2pt"><div class="p" style="width: {{ f.score or 0 }}%"></div><div class="f" style="width: {{ 100 - (f.score or 0) if f.score is not none else 0 }}%"></div></div></div>{% endfor %}</div>
+  </div>
+  <h3>Most significant issues</h3>
+  {% if topRisks %}
+  <table>
+    <thead><tr><th>Issue</th><th>Severity</th><th class="num">Devices</th><th>Recommendation</th></tr></thead>
+    <tbody>{% for r in topRisks %}<tr><td><b>{{ r.title }}</b><br><span class="muted small">{{ r.refs[:6]|join(', ') }}{{ '…' if r.refs|length > 6 }}</span></td>
+      <td>{{ x.sev(r.severity, r.severityLabel) }}</td><td class="num">{{ r.hosts|length }}</td><td class="small">{{ r.fix }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted">No open findings at {{ m.minSeverity|lower }} severity or above.</p>{% endif %}
+</section>
+
+<div class="pb"></div>
+{{ x.scope_method(m, scope, devices, '2') }}
+{{ x.rating_method(rating, '3') }}
+
+<section class="pb" id="findings-summary">
+  {{ x.heading('4', 'Summary of findings', 'findings-summary') }}
+  <p class="small muted">{{ issues|length }} check{{ 's' if issues|length != 1 }} failed, producing {{ k.openFindings }} open finding{{ 's' if k.openFindings != 1 }}.
+    Finding references (F-nnn) point to section 5{% if m.minSeverity != 'Informational' %}, which details findings of {{ m.minSeverity|lower }} severity and above{% endif %}.</p>
+  <table>
+    <thead><tr><th style="width:12%">Check</th><th>Issue</th><th>Severity</th><th class="num">CVSS</th><th>Affected devices</th><th>Findings</th></tr></thead>
+    <tbody>{% for g in issues %}<tr><td class="id">{{ g.checkId }}</td><td><b>{{ g.title }}</b><br><span class="muted small">{{ g.category }}</span></td>
+      <td>{{ x.sev(g.severity, g.severityLabel) }}</td><td class="num">{{ g.cvss }}</td><td class="small">{{ g.hosts|join(', ') }}</td>
+      <td class="small mono">{{ g.refs[:8]|join(' ') }}{{ ' …' if g.refs|length > 8 }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No open findings.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+<section class="pb" id="findings">
+  {{ x.heading('5', 'Detailed findings', 'findings') }}
+  <p class="small muted">{{ findings|length }} open finding{{ 's' if findings|length != 1 }} at {{ m.minSeverity|lower }} severity or above, most severe first.
+    Values in &lt;angle brackets&gt; in commands must be replaced. Test every change and apply it in an approved change window.</p>
+  {% for f in findings %}{{ x.finding_card(f, m) }}{% else %}<p class="muted">No open findings at this severity.</p>{% endfor %}
+</section>
+
+<section class="pb" id="exposure">
+  {{ x.heading('6', 'Network exposure analysis', 'exposure') }}
+  <p>Services reachable from untrusted networks (normally the internet), modelled from access rules, NAT and zone definitions.</p>
+  {% if exposed %}{{ x.exposure_table(exposed) }}{% else %}<p class="muted">No high-risk service is reachable from an untrusted network.</p>{% endif %}
+  {% for dg in diagrams %}<h3>Zone access: {{ dg.hostname }}</h3><div class="keep">{{ dg.svg|safe }}</div>{% endfor %}
+  {% if k.segmentationGaps %}<div class="callout warn">{{ k.segmentationGaps }} path{{ 's are' if k.segmentationGaps > 1 else ' is' }} fully open from a less-trusted zone into a more-trusted one.</div>{% endif %}
+</section>
+
+<section class="pb" id="compliance">
+  {{ x.heading('7', 'Compliance mapping', 'compliance') }}
+  {{ x.compliance_table(frameworks) }}
+  {% for f in frameworks if f.failing %}
+    <h3>{{ f.name }} {{ f.version }}: controls not met</h3>
+    <table><thead><tr><th style="width:11%">Control</th><th style="width:36%">Requirement</th><th>Evidence</th><th style="width:16%">Findings</th></tr></thead><tbody>
+      {% for c in f.failing %}<tr><td class="id">{{ c.id }}</td><td>{{ c.title }}</td><td class="small">{{ c.evidence }}</td><td class="mono small">{{ c.refs[:6]|join(' ') }}{{ ' …' if c.refs|length > 6 }}</td></tr>{% endfor %}
+    </tbody></table>
+  {% endfor %}
+</section>
+
+<section class="pb" id="assets">
+  {{ x.heading('8', 'Asset inventory', 'assets') }}
+  <p class="small muted">Devices reviewed, ordered by risk score (0–100, weighted by the severity of open findings).</p>
+  {{ x.devices_table(devices) }}
+</section>
+
+{% if decisions %}
+<section id="exceptions">
+  {{ x.heading('9', 'Risk acceptances and exceptions', 'exceptions') }}
+  <p class="small muted">Findings {{ m.client }} decided not to treat as open, with the justification recorded at the time. These remain in the compliance results.</p>
+  {{ x.decisions_table(decisions) }}
+</section>
+{% endif %}
+
+<div class="pb"></div>
+{{ x.evidence_register(evidenceFiles, 'Appendix A') }}
+{{ x.tests_performed(tests, 'Appendix B') }}
+{{ x.glossary('Appendix C') }}
+{{ x.disclaimer(m) }}
+{% endblock %}

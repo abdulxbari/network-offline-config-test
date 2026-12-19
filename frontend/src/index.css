@@ -1,0 +1,306 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  ABH2 brand fonts, self-hosted (SIL Open Font License 1.1, see /fonts/OFL-*.txt).
+  Source: ABH2 Technologies/Main Website/public/fonts.
+*/
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(/fonts/archivo-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(/fonts/archivo-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Azeret Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/azeret-mono-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Azeret Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/azeret-mono-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+  ABH2 brand palette (Brand-Identity-Project/06-Digital-Assets/Design-Tokens/abh2-tokens.css).
+  Do not add colours here: map product roles onto these.
+*/
+:root {
+  --abh2-ink: #0e0f12;
+  --abh2-white: #ffffff;
+  --abh2-oxblood: #9e1b32;
+  --abh2-concrete: #e6e6e3;
+  --abh2-steel: #6b7079;
+  --abh2-oxblood-dark: #7a1226;
+  --abh2-oxblood-light: #e5727c;
+  --abh2-oxblood-wash: #f7e9eb;
+  --abh2-off-white: #f6f6f4;
+  --abh2-mist: #a6aab1;
+  --abh2-graphite: #4a4e56;
+  --abh2-slate: #24262c;
+  --abh2-success: #17613d;
+  --abh2-warning: #8a5200;
+  --abh2-error: #b93a0c;
+  --abh2-info: #1f4e8c;
+  --abh2-success-light: #6cc495;
+  --abh2-warning-light: #e5b04a;
+  --abh2-error-light: #f58a5e;
+  --abh2-info-light: #86b4ec;
+}
+
+/* Product roles, light mode. Off-white page, white panels, Ink text, Oxblood once per view.
+   .force-light keeps printed pages (report preview) light inside dark mode. */
+:root,
+.force-light {
+  --bg: var(--abh2-off-white);
+  --surface: var(--abh2-white);
+  --surface-2: var(--abh2-off-white);
+  --border: var(--abh2-concrete);
+  --border-strong: #cfcfcb; /* Concrete, one step darker for input outlines */
+  --fg: var(--abh2-ink);
+  --muted: var(--abh2-graphite);
+  --accent: var(--abh2-oxblood);
+  --accent-hover: var(--abh2-oxblood-dark);
+  --accent-fg: var(--abh2-white);
+  --accent-soft: var(--abh2-oxblood-wash);
+  --accent-text: var(--abh2-oxblood);
+  --primary: var(--abh2-ink);
+  --primary-fg: var(--abh2-white);
+  --nav: var(--abh2-ink);
+  --nav-fg: var(--abh2-mist);
+  --nav-active: var(--abh2-slate);
+  --nav-accent: var(--abh2-oxblood-light);
+
+  /* Severity uses the status colours only. Oxblood is never a severity or error colour. */
+  --sev-critical: var(--abh2-error);
+  --sev-high: var(--abh2-warning);
+  --sev-medium: var(--abh2-graphite);
+  --sev-medium-mark: var(--abh2-warning-light);
+  --sev-low: var(--abh2-info);
+  --sev-info: var(--abh2-steel);
+
+  --ok: var(--abh2-success);
+  --fail: var(--abh2-error);
+  --warn: var(--abh2-warning);
+  --note: var(--abh2-info);
+  --tint: var(--surface);
+  color-scheme: light;
+}
+
+/* Dark mode: Ink page, Slate panels, White text, Oxblood Light and the light status colours. */
+.dark {
+  --bg: var(--abh2-ink);
+  --surface: var(--abh2-slate);
+  --surface-2: #1a1c21; /* between Ink and Slate */
+  --border: #34373e; /* Slate, one step lighter so panels separate */
+  --border-strong: var(--abh2-graphite);
+  --fg: var(--abh2-white);
+  --muted: var(--abh2-mist);
+  --accent: var(--abh2-oxblood-light);
+  --accent-hover: #ec8f97;
+  --accent-fg: var(--abh2-ink);
+  --accent-soft: #3a1a20;
+  --accent-text: var(--abh2-oxblood-light);
+  --primary: var(--abh2-white);
+  --primary-fg: var(--abh2-ink);
+  --nav: var(--abh2-ink);
+  --nav-fg: var(--abh2-mist);
+  --nav-active: var(--abh2-slate);
+  --nav-accent: var(--abh2-oxblood-light);
+
+  --sev-critical: var(--abh2-error-light);
+  --sev-high: var(--abh2-warning-light);
+  --sev-medium: var(--abh2-mist);
+  --sev-medium-mark: #b8913f; /* Warning Light at reduced strength, to stay apart from High */
+  --sev-low: var(--abh2-info-light);
+  --sev-info: var(--abh2-mist);
+
+  --ok: var(--abh2-success-light);
+  --fail: var(--abh2-error-light);
+  --warn: var(--abh2-warning-light);
+  --note: var(--abh2-info-light);
+  --tint: var(--surface);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-nav: var(--nav);
+  --color-nav-fg: var(--nav-fg);
+  --color-nav-active: var(--nav-active);
+  --color-nav-accent: var(--nav-accent);
+
+  --color-critical: var(--sev-critical);
+  --color-critical-soft: color-mix(in srgb, var(--sev-critical) 11%, var(--tint));
+  --color-high: var(--sev-high);
+  --color-high-soft: color-mix(in srgb, var(--sev-high) 11%, var(--tint));
+  --color-medium: var(--sev-medium);
+  --color-medium-mark: var(--sev-medium-mark);
+  --color-medium-soft: color-mix(in srgb, var(--abh2-warning-light) 16%, var(--tint));
+  --color-low: var(--sev-low);
+  --color-low-soft: color-mix(in srgb, var(--sev-low) 10%, var(--tint));
+  --color-info: var(--sev-info);
+  --color-info-soft: color-mix(in srgb, var(--sev-info) 12%, var(--tint));
+
+  --color-ok: var(--ok);
+  --color-ok-soft: color-mix(in srgb, var(--ok) 11%, var(--tint));
+  --color-fail: var(--fail);
+  --color-fail-soft: color-mix(in srgb, var(--fail) 11%, var(--tint));
+  --color-warn: var(--warn);
+  --color-warn-soft: color-mix(in srgb, var(--warn) 11%, var(--tint));
+  --color-note: var(--note);
+
+  --font-sans: Archivo, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Azeret Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* Brand rule: square corners, never rounded. */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Brand type styles used in the product (see 04-Typography). */
+.type-h2 {
+  font-weight: 750;
+  font-size: 1.625rem; /* phone size from the brand book */
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+@media (min-width: 640px) {
+  .type-h2 { font-size: 2rem; }
+}
+.type-h4 {
+  font-weight: 650;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+.type-label {
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+.type-caption {
+  font-weight: 500;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* Brand icons: 2 px line, square ends, sharp corners. Applies to the Lucide icons too. */
+svg.lucide,
+svg.lucide * {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Key corner: the brand's second-key marker, a 45° cut in Oxblood at the bottom right. */
+.key-corner {
+  position: relative;
+}
+.key-corner::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+.skeleton {
+  background: var(--border);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+@media print {
+  html, body, #root { height: auto; background: #fff; }
+  body * { visibility: hidden; }
+  #report-preview, #report-preview * { visibility: visible; }
+  #report-preview { position: absolute; inset: 0 auto auto 0; width: 100%; }
+}
+
+/* Links stay Ink: Oxblood is kept for the one thing that matters most in a view. */
+.link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+.link:hover {
+  text-decoration-color: var(--fg);
+}
+
+/* Grid columns may shrink below their content; wide tables and code scroll inside their own box instead of widening the page. */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}

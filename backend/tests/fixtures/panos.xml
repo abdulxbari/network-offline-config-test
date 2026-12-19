@@ -1,0 +1,205 @@
+<?xml version="1.0"?>
+<config version="10.2.0" urldb="paloaltonetworks" detail-version="10.2.9">
+  <mgt-config>
+    <users>
+      <entry name="admin">
+        <phash>$1$fakesalt$Md5CryptFakeHash000</phash>
+        <permissions><role-based><superuser>yes</superuser></role-based></permissions>
+      </entry>
+      <entry name="soc">
+        <phash>$5$fakesalt$Sha256CryptFakeHashValueAbCdEfGh</phash>
+        <permissions><role-based><superreader>yes</superreader></role-based></permissions>
+      </entry>
+    </users>
+  </mgt-config>
+  <shared>
+    <log-settings>
+      <syslog>
+        <entry name="SIEM">
+          <server>
+            <entry name="s1"><server>10.0.50.20</server><transport>UDP</transport><port>514</port></entry>
+          </server>
+        </entry>
+      </syslog>
+    </log-settings>
+  </shared>
+  <devices>
+    <entry name="localhost.localdomain">
+      <deviceconfig>
+        <system>
+          <hostname>fw-dc-edge-01</hostname>
+          <ip-address>10.0.99.10</ip-address>
+          <permitted-ip>
+            <entry name="10.0.99.0/24"/>
+          </permitted-ip>
+          <login-banner>Authorised access only.</login-banner>
+          <service>
+            <disable-telnet>yes</disable-telnet>
+            <disable-http>no</disable-http>
+          </service>
+          <ntp-servers>
+            <primary-ntp-server>
+              <ntp-server-address>10.0.50.5</ntp-server-address>
+              <authentication-type><none/></authentication-type>
+            </primary-ntp-server>
+          </ntp-servers>
+          <snmp-setting>
+            <snmp-system><location>Riyadh DC perimeter</location></snmp-system>
+            <access-setting>
+              <version><v2c><snmp-community-string>public</snmp-community-string></v2c></version>
+            </access-setting>
+          </snmp-setting>
+        </system>
+        <setting>
+          <management><idle-timeout>0</idle-timeout></management>
+        </setting>
+      </deviceconfig>
+      <network>
+        <interface>
+          <ethernet>
+            <entry name="ethernet1/1">
+              <layer3>
+                <ip><entry name="203.0.113.90/28"/></ip>
+                <interface-management-profile>allow-mgmt</interface-management-profile>
+              </layer3>
+            </entry>
+            <entry name="ethernet1/2">
+              <layer3><ip><entry name="10.50.0.1/24"/></ip></layer3>
+            </entry>
+            <entry name="ethernet1/3">
+              <layer3><ip><entry name="172.16.50.1/24"/></ip></layer3>
+            </entry>
+          </ethernet>
+        </interface>
+        <profiles>
+          <interface-management-profile>
+            <entry name="allow-mgmt"><https>yes</https><ssh>yes</ssh><ping>yes</ping></entry>
+          </interface-management-profile>
+        </profiles>
+        <ike>
+          <crypto-profiles>
+            <ike-crypto-profiles>
+              <entry name="legacy">
+                <encryption><member>3des</member></encryption>
+                <hash><member>sha1</member></hash>
+                <dh-group><member>group2</member></dh-group>
+              </entry>
+            </ike-crypto-profiles>
+          </crypto-profiles>
+        </ike>
+        <virtual-router>
+          <entry name="default">
+            <routing-table>
+              <ip>
+                <static-route>
+                  <entry name="default">
+                    <destination>0.0.0.0/0</destination>
+                    <nexthop><ip-address>203.0.113.89</ip-address></nexthop>
+                    <interface>ethernet1/1</interface>
+                  </entry>
+                </static-route>
+              </ip>
+            </routing-table>
+          </entry>
+        </virtual-router>
+      </network>
+      <vsys>
+        <entry name="vsys1">
+          <zone>
+            <entry name="untrust"><network><layer3><member>ethernet1/1</member></layer3></network></entry>
+            <entry name="trust"><network><layer3><member>ethernet1/2</member></layer3></network></entry>
+            <entry name="dmz"><network><layer3><member>ethernet1/3</member></layer3></network></entry>
+          </zone>
+          <address>
+            <entry name="WEB-01"><ip-netmask>172.16.50.10/32</ip-netmask></entry>
+            <entry name="DB-01"><ip-netmask>10.50.0.30/32</ip-netmask></entry>
+            <entry name="LAN-NET"><ip-netmask>10.50.0.0/24</ip-netmask></entry>
+          </address>
+          <address-group>
+            <entry name="SERVERS"><static><member>WEB-01</member><member>DB-01</member></static></entry>
+          </address-group>
+          <service>
+            <entry name="tcp-8443"><protocol><tcp><port>8443</port></tcp></protocol></entry>
+          </service>
+          <rulebase>
+            <security>
+              <rules>
+                <entry name="Web-In">
+                  <from><member>untrust</member></from>
+                  <to><member>dmz</member></to>
+                  <source><member>any</member></source>
+                  <destination><member>WEB-01</member></destination>
+                  <application><member>ssl</member><member>web-browsing</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action>
+                  <log-end>yes</log-end>
+                </entry>
+                <entry name="Allow-All">
+                  <from><member>untrust</member></from>
+                  <to><member>trust</member></to>
+                  <source><member>any</member></source>
+                  <destination><member>any</member></destination>
+                  <application><member>any</member></application>
+                  <service><member>any</member></service>
+                  <action>allow</action>
+                  <log-end>no</log-end>
+                </entry>
+                <entry name="DB-From-Web">
+                  <from><member>dmz</member></from>
+                  <to><member>trust</member></to>
+                  <source><member>WEB-01</member></source>
+                  <destination><member>DB-01</member></destination>
+                  <application><member>any</member></application>
+                  <service><member>tcp-8443</member></service>
+                  <action>allow</action>
+                  <log-end>yes</log-end>
+                </entry>
+                <entry name="Web-In-copy">
+                  <from><member>untrust</member></from>
+                  <to><member>dmz</member></to>
+                  <source><member>any</member></source>
+                  <destination><member>WEB-01</member></destination>
+                  <application><member>ssl</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action>
+                  <log-end>yes</log-end>
+                </entry>
+                <entry name="LAN-Out">
+                  <from><member>trust</member></from>
+                  <to><member>untrust</member></to>
+                  <source><member>LAN-NET</member></source>
+                  <destination><member>any</member></destination>
+                  <application><member>any</member></application>
+                  <service><member>any</member></service>
+                  <action>allow</action>
+                  <log-end>yes</log-end>
+                </entry>
+                <entry name="Disabled-Test">
+                  <from><member>untrust</member></from>
+                  <to><member>trust</member></to>
+                  <source><member>any</member></source>
+                  <destination><member>DB-01</member></destination>
+                  <application><member>any</member></application>
+                  <service><member>any</member></service>
+                  <action>allow</action>
+                  <disabled>yes</disabled>
+                </entry>
+              </rules>
+            </security>
+            <nat>
+              <rules>
+                <entry name="Web-NAT">
+                  <from><member>untrust</member></from>
+                  <to><member>untrust</member></to>
+                  <source><member>any</member></source>
+                  <destination><member>203.0.113.91</member></destination>
+                  <destination-translation><translated-address>WEB-01</translated-address></destination-translation>
+                </entry>
+              </rules>
+            </nat>
+          </rulebase>
+        </entry>
+      </vsys>
+    </entry>
+  </devices>
+</config>

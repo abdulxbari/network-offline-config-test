@@ -1,0 +1,60 @@
+## Last commit: 2026-12-14 08:11:02 UTC by netops
+set version 21.4R3.15
+set system host-name srx-wan-01
+set system root-authentication encrypted-password "$6$rTfake$AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdefghijklmnopqrstuv"
+set system login message "Authorised access only. Activity is monitored."
+set system login user admin uid 2000
+set system login user admin class super-user
+set system login user admin authentication encrypted-password "$6$Xyfake$ZyXwVuTsRqPoNmLkJiHgFeDcBa9876543210zyxwvutsrqponmlkjihgfe"
+set system login user ops uid 2001
+set system login user ops class super-user
+set system login user ops authentication encrypted-password "$1$ab12cd$Fake5Md5CryptHashValue"
+set system services ssh protocol-version v2
+set system services telnet
+set system services web-management http interface ge-0/0/1.0
+set system services web-management https system-generated-certificate
+set system syslog host 10.0.50.20 any info
+set system syslog file messages any notice
+set system ntp server 10.0.50.5
+set snmp location "WAN edge rack 2"
+set snmp community public authorization read-only
+set security ike proposal IKE-LEGACY authentication-method pre-shared-keys
+set security ike proposal IKE-LEGACY dh-group group2
+set security ike proposal IKE-LEGACY authentication-algorithm sha1
+set security ike proposal IKE-LEGACY encryption-algorithm 3des-cbc
+set security ike policy IKE-POL proposals IKE-LEGACY
+set security ipsec proposal IPSEC-LEGACY protocol esp
+set security ipsec proposal IPSEC-LEGACY authentication-algorithm hmac-md5-96
+set security ipsec proposal IPSEC-LEGACY encryption-algorithm 3des-cbc
+set security address-book global address WEB-01 172.16.40.10/32
+set security address-book global address LAN-NET 10.40.0.0/24
+set security address-book global address-set SERVERS address WEB-01
+set security nat static rule-set FROM-UNTRUST from zone untrust
+set security nat static rule-set FROM-UNTRUST rule WEB match destination-address 203.0.113.70/32
+set security nat static rule-set FROM-UNTRUST rule WEB then static-nat prefix 172.16.40.10/32
+set security policies from-zone untrust to-zone dmz policy WEB-IN match source-address any
+set security policies from-zone untrust to-zone dmz policy WEB-IN match destination-address WEB-01
+set security policies from-zone untrust to-zone dmz policy WEB-IN match application junos-https
+set security policies from-zone untrust to-zone dmz policy WEB-IN then permit
+set security policies from-zone untrust to-zone dmz policy WEB-IN then log session-close
+set security policies from-zone untrust to-zone trust policy ALLOW-ALL match source-address any
+set security policies from-zone untrust to-zone trust policy ALLOW-ALL match destination-address any
+set security policies from-zone untrust to-zone trust policy ALLOW-ALL match application any
+set security policies from-zone untrust to-zone trust policy ALLOW-ALL then permit
+set security policies from-zone trust to-zone untrust policy LAN-OUT match source-address LAN-NET
+set security policies from-zone trust to-zone untrust policy LAN-OUT match destination-address any
+set security policies from-zone trust to-zone untrust policy LAN-OUT match application any
+set security policies from-zone trust to-zone untrust policy LAN-OUT then permit
+set security policies from-zone trust to-zone untrust policy LAN-OUT then log session-close
+set security policies from-zone trust to-zone untrust policy BLOCK-TELNET match source-address LAN-NET
+set security policies from-zone trust to-zone untrust policy BLOCK-TELNET match destination-address any
+set security policies from-zone trust to-zone untrust policy BLOCK-TELNET match application junos-telnet
+set security policies from-zone trust to-zone untrust policy BLOCK-TELNET then deny
+set security zones security-zone untrust interfaces ge-0/0/0.0 host-inbound-traffic system-services ssh
+set security zones security-zone untrust interfaces ge-0/0/0.0 host-inbound-traffic system-services https
+set security zones security-zone trust interfaces ge-0/0/1.0 host-inbound-traffic system-services all
+set security zones security-zone dmz interfaces ge-0/0/2.0
+set interfaces ge-0/0/0 unit 0 family inet address 203.0.113.66/29
+set interfaces ge-0/0/1 unit 0 family inet address 10.40.0.1/24
+set interfaces ge-0/0/2 unit 0 family inet address 172.16.40.1/24
+set routing-options static route 0.0.0.0/0 next-hop 203.0.113.65

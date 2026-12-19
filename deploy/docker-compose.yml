@@ -1,0 +1,81 @@
+# ABH2 Offline Network Test Tool: production stack. Started by install.sh; settings come from .env in this folder.
+name: abh2
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: abh2
+      POSTGRES_PASSWORD: ${ABH2_DB_PASSWORD:?set ABH2_DB_PASSWORD in .env}
+      POSTGRES_DB: abh2
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U abh2 -d abh2"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+
+  app:
+    image: abh2/offline-network-test:${ABH2_VERSION:?set ABH2_VERSION in .env}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ABH2_DATABASE_URL: postgresql+psycopg://abh2:${ABH2_DB_PASSWORD}@db:5432/abh2
+      ABH2_HOSTNAME: ${ABH2_HOSTNAME:-abh2.local}
+      ABH2_WORKERS: ${ABH2_WORKERS:-2}
+      ABH2_DATA_KEY: ${ABH2_DATA_KEY:?set ABH2_DATA_KEY in .env (openssl rand -base64 32)}
+      ABH2_RUN_MODE: worker # assessment runs and report exports go to the worker service
+      ABH2_COLLECTOR_ROOT: /collect
+    ports:
+      - "${ABH2_BIND:-0.0.0.0}:${ABH2_PORT:-8443}:8443"
+    volumes:
+      - app-data:/data
+      - ./certs:/certs:ro
+      # Config collectors read saved configs from here only (point it at your backup tool's output). Read-only.
+      - ${ABH2_COLLECT_DIR:-./collect}:/collect:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend, frontend]
+
+  # Runs queued jobs (assessment runs, report exports) so heavy work never slows the web app.
+  # Scale with: docker compose up -d --scale worker=2
+  worker:
+    image: abh2/offline-network-test:${ABH2_VERSION:?set ABH2_VERSION in .env}
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_started # the app applies migrations at start-up; the worker retries until they're done
+    entrypoint: ["abh2", "worker"]
+    environment:
+      ABH2_DATABASE_URL: postgresql+psycopg://abh2:${ABH2_DB_PASSWORD}@db:5432/abh2
+      ABH2_DATA_KEY: ${ABH2_DATA_KEY:?set ABH2_DATA_KEY in .env (openssl rand -base64 32)}
+      ABH2_RUN_MODE: worker
+      ABH2_COLLECTOR_ROOT: /collect
+      ABH2_WORKER_CONCURRENCY: ${ABH2_WORKER_CONCURRENCY:-2}
+    volumes:
+      - app-data:/data
+      - ${ABH2_COLLECT_DIR:-./collect}:/collect:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend] # database only: no network access at all
+
+volumes:
+  db-data:
+  app-data:
+
+networks:
+  backend:
+    internal: true # the database has no route outside the stack
+  frontend: {}

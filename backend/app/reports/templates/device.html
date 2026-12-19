@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% import "macros.html" as x %}
+{% block body %}
+{{ x.document_control(m) }}
+
+{% set sections = [('overview', '1  Devices in this report')] %}
+{% for d in deviceReports %}{% set _ = sections.append(('dev-' ~ loop.index, (loop.index + 1)|string ~ '  ' ~ d.hostname)) %}{% endfor %}
+{% set _ = sections.append(('rating', (deviceReports|length + 2)|string ~ '  Risk rating method')) %}
+{{ x.contents(sections) }}
+
+<section class="pb" id="overview">
+  {{ x.heading('1', 'Devices in this report', 'overview') }}
+  <p>A hardening review of each device on its own: what it is, which checks it passes and fails, and how to fix each failure on that
+    platform. Use it to hand work to the team that owns each device.</p>
+  <table>
+    <thead><tr><th>Device</th><th>Platform</th><th>Role</th><th class="num">Checks passed</th><th class="num">Crit.</th><th class="num">High</th><th class="num">Risk</th><th class="num">Compliance</th></tr></thead>
+    <tbody>{% for d in deviceReports %}<tr><td><b>{{ d.hostname }}</b></td><td class="small">{{ d.platform }}</td><td>{{ d.role|capitalize }}</td>
+      <td class="num">{{ d.passed }} / {{ d.checks|length }}</td><td class="num">{{ d.counts.critical }}</td><td class="num">{{ d.counts.high }}</td>
+      <td class="num"><b>{{ d.risk }}</b></td><td class="num">{{ d.compliance }}%</td></tr>
+    {% else %}<tr><td colspan="8" class="muted">No devices selected.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+{% for d in deviceReports %}
+<section class="pb" id="dev-{{ loop.index }}">
+  {{ x.heading((loop.index + 1)|string, d.hostname, 'dev-' ~ loop.index) }}
+  <div class="grid2">
+    <table class="kv">
+      <tr><td>Platform</td><td>{{ d.platform }}</td></tr>
+      <tr><td>Role</td><td>{{ d.role|capitalize }}{% if d.site %} · {{ d.site }}{% endif %}</td></tr>
+      <tr><td>Configuration</td><td>{{ d.interfaces }} interfaces · {{ d.rules }} rules · {{ d.nat }} NAT · {{ d.routes }} routes</td></tr>
+    </table>
+    <div class="kpis" style="grid-template-columns: repeat(3, 1fr)">
+      <div class="kpi"><div class="v">{{ d.risk }}</div><div class="l">Risk score</div></div>
+      <div class="kpi"><div class="v">{{ d.passed }}/{{ d.checks|length }}</div><div class="l">Checks passed</div></div>
+      <div class="kpi"><div class="v">{{ d.compliance }}%</div><div class="l">Compliance</div></div>
+    </div>
+  </div>
+  {% if d.diagram %}<h3>Zone access</h3><div class="keep">{{ d.diagram|safe }}</div>{% endif %}
+  <h3>Check results</h3>
+  <table>
+    <thead><tr><th style="width:15%">Check</th><th>Title</th><th>Severity</th><th>Result</th></tr></thead>
+    <tbody>{% for c in d.checks %}<tr><td class="id">{{ c.id }}</td><td>{{ c.title }}</td><td>{{ x.sev(c.severity) }}</td>
+      <td>{% if c.result == 'Fail' %}<span class="res fail">FAIL</span>{% else %}<span class="res pass">PASS</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table>
+  <h3>Findings and fixes</h3>
+  {% for f in d.findings %}
+  <div class="finding {{ f.severity }}">
+    <div class="fh"><span class="ttl">{{ f.ref }} · {{ f.title }}</span>{{ x.sev(f.severity, f.severityLabel) }}</div>
+    <div class="fb">
+      {% if f.detail %}<p><b>{{ f.detail }}</b></p>{% endif %}
+      <p class="small">{{ f.impact }} <span class="muted">CVSS {{ f.cvss }} · <span class="mono">{{ f.checkId }}</span>{% if f.compliance %} · {{ f.compliance|join(', ') }}{% endif %}</span></p>
+      {% if m.includeEvidence and f.evidence %}<div class="label">Evidence</div><pre>{% for e in f.evidence %}<span class="ln">{{ e.line }}</span>{{ e.text }}
+{% endfor %}</pre>{% endif %}
+      {% if m.includeRemediation %}<div class="label">Fix</div><p class="small">{{ f.fixSummary }}</p><pre>{{ f.fixCli }}</pre>{% endif %}
+    </div>
+  </div>
+  {% else %}<p class="muted">No open findings on this device.</p>{% endfor %}
+</section>
+{% endfor %}
+
+{{ x.rating_method(rating, (deviceReports|length + 2)|string) }}
+{{ x.disclaimer(m) }}
+{% endblock %}

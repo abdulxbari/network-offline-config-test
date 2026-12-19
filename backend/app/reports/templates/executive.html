@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% import "macros.html" as x %}
+{% block body %}
+{{ x.document_control(m) }}
+
+{{ x.contents([('summary', '1  Executive summary'), ('risk', '2  Risk overview'), ('key', '3  Key findings and business impact'),
+  ('compliance', '4  Compliance posture'), ('exposure', '5  Internet exposure'), ('strategy', '6  Strategic recommendations'),
+  ('roadmap', '7  Remediation roadmap'), ('scope', '8  Scope, method and rating')] + ([('trend', 'Appendix  Trend over time')] if trend.svg else [])) }}
+
+<section class="pb" id="summary">
+  {{ x.heading('1', 'Executive summary', 'summary') }}
+  {{ x.verdict(overall) }}
+  <p>{{ summary }}</p>
+  {{ x.kpi_row(k, m) }}
+  {% if m.previous %}<p class="small muted" style="margin-top:6pt">Changes are compared with the previous assessment, “{{ m.previous }}”.</p>{% endif %}
+  <h3>What this means</h3>
+  <ul class="tight">
+    {% if bySeverity[0].count %}<li>{{ bySeverity[0].count }} critical weakness{{ 'es' if bySeverity[0].count != 1 }} could let an attacker take control of network devices or reach internal systems. These need action within 7 days.</li>{% endif %}
+    {% if k.segmentationGaps %}<li>Network segmentation is not enforced on {{ k.segmentationGaps }} path{{ 's' if k.segmentationGaps != 1 }}: a compromise in one zone can spread to more-trusted zones.</li>{% endif %}
+    {% if k.exposedCount %}<li>{{ k.exposedCount }} high-risk service{{ 's are' if k.exposedCount != 1 else ' is' }} reachable from untrusted networks.</li>{% endif %}
+    {% for f in frameworks if f.fail %}<li>{{ f.name }}: {{ f.fail }} control{{ 's' if f.fail != 1 }} not met, which would need to be resolved before a formal assessment.</li>{% endfor %}
+    {% if not bySeverity[0].count and not bySeverity[1].count %}<li>No critical or high weaknesses were found.</li>{% endif %}
+  </ul>
+</section>
+
+<section id="risk">
+  {{ x.heading('2', 'Risk overview', 'risk') }}
+  <div class="grid2">
+    <div><h4>Open findings by severity</h4>{{ x.severity_bars(bySeverity) }}</div>
+    <div><h4>Devices most at risk</h4>
+      <table><thead><tr><th>Device</th><th>Role</th><th class="num">Crit.+high</th><th class="num">Risk</th></tr></thead>
+        <tbody>{% for d in devices[:6] %}<tr><td>{{ d.hostname }}</td><td>{{ d.role|capitalize }}</td><td class="num">{{ d.open.critical + d.open.high }}</td><td class="num"><b>{{ d.risk }}</b></td></tr>{% endfor %}</tbody></table>
+    </div>
+  </div>
+</section>
+
+<section class="pb" id="key">
+  {{ x.heading('3', 'Key findings and business impact', 'key') }}
+  {% for r in topRisks %}
+  <div class="reco"><b>{{ loop.index }}. {{ r.title }} {{ x.sev(r.severity, r.severityLabel) }}</b>
+    <span class="small muted">{{ r.hosts|length }} device{{ 's' if r.hosts|length != 1 }}: {{ r.hosts[:5]|join(', ') }}{{ '…' if r.hosts|length > 5 }}</span>
+    <p style="margin:3pt 0 2pt">{{ r.impact }}</p>
+    <span class="small"><b style="display:inline">Recommendation:</b> {{ r.fix }}</span></div>
+  {% else %}<p class="muted">No open findings at {{ m.minSeverity|lower }} severity or above.</p>{% endfor %}
+</section>
+
+<section id="compliance">
+  {{ x.heading('4', 'Compliance posture', 'compliance') }}
+  {% if frameworks %}{{ x.compliance_table(frameworks) }}
+  <p class="small muted" style="margin-top:6pt">Controls marked N/A need process or documentary evidence, or apply to no device in scope. A separate compliance assessment report lists every control.</p>
+  {% else %}<p class="muted">No framework was selected.</p>{% endif %}
+</section>
+
+<section id="exposure">
+  {{ x.heading('5', 'Internet exposure', 'exposure') }}
+  {% if exposed %}<p class="small muted">Critical and high-risk services reachable from untrusted networks.</p>{{ x.exposure_table(exposed) }}
+  {% else %}<p>No critical or high-risk service is reachable from an untrusted network.</p>{% endif %}
+</section>
+
+<section class="pb" id="strategy">
+  {{ x.heading('6', 'Strategic recommendations', 'strategy') }}
+  {% for s in strategy %}<div class="reco"><b>{{ loop.index }}. {{ s.title }}</b><span class="small">{{ s.text }}</span>
+    <span class="small muted"> ({{ s.count }} finding{{ 's' if s.count != 1 }} in {{ s.category|lower }})</span></div>
+  {% else %}<p class="muted">Keep the current configuration standards and re-assess after significant changes.</p>{% endfor %}
+</section>
+
+<section id="roadmap">
+  {{ x.heading('7', 'Remediation roadmap', 'roadmap') }}
+  <table>
+    <thead><tr><th style="width:22%">Timeframe</th><th>Actions</th></tr></thead>
+    <tbody>{% for r in roadmap %}<tr><td><b>{{ r.when }}</b></td><td><ul class="tight" style="margin:0">{% for i in r.actions %}<li>{{ i }}</li>{% endfor %}</ul></td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="small muted" style="margin-top:6pt">A detailed remediation plan with an action register, due dates and device-by-device change commands is available as a separate document.</p>
+</section>
+
+<section class="pb" id="scope">
+  {{ x.heading('8', 'Scope, method and rating', 'scope') }}
+  <p>{{ m.preparedBy }} reviewed {{ scope.parsed }} of {{ scope.files }} supplied configuration file{{ 's' if scope.files != 1 }}, covering
+    {{ devices|length }} device{{ 's' if devices|length != 1 }} ({{ scope.platforms|join(', ') }}). The review was performed offline with the ABH2 Offline Network
+    Test Tool: {{ scope.checks }} security checks, zone exposure modelling and mapping to {{ m.frameworkNames|join(', ') or 'no framework' }}.
+    It shows what the devices are configured to do; it does not observe live traffic or replace a penetration test.</p>
+  <table>
+    <thead><tr><th>Severity</th><th>CVSS v3.1</th><th>Fix within</th></tr></thead>
+    <tbody>{% for r in rating if r.days %}<tr><td>{{ x.sev(r.severity, r.label) }}</td><td>{{ r.cvss }}</td><td>{{ r.days }} days</td></tr>{% endfor %}</tbody>
+  </table>
+  {{ x.disclaimer(m) }}
+</section>
+{% if trend.svg %}
+<section id="trend" class="keep">
+  {{ x.heading('Appendix', 'Trend over time', 'trend') }}
+  <p class="small muted">Open findings (critical and high in red) and the compliance score across earlier assessments of this engagement and this assessment's runs.</p>
+  {{ trend.svg|safe }}
+</section>
+{% endif %}
+{% endblock %}
